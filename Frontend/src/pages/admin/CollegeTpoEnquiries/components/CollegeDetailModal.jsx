@@ -33,6 +33,8 @@ export default function CollegeDetailModal({
   const [currentStatus, setCurrentStatus] = useState(enquiry?.status || "");
   const [internalNotes, setInternalNotes] = useState(enquiry?.notes || "");
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const closeTimerRef = useRef(null);
 
   useEffect(() => {
@@ -47,22 +49,37 @@ export default function CollegeDetailModal({
     setCurrentStatus(enquiry.status || "");
     setInternalNotes(enquiry.notes || "");
     setSavedSuccess(false);
+    setSaveError("");
   }
 
   if (!isOpen || !enquiry) return null;
 
   const formattedSubmittedDate = formatSubmittedDate(enquiry);
 
-  const handleSave = () => {
-    if (onUpdateStatus) {
-      onUpdateStatus(enquiry.id, currentStatus, internalNotes);
-    }
-    setSavedSuccess(true);
-    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-    closeTimerRef.current = setTimeout(() => {
+  const handleSave = async () => {
+    setIsSaving(true);
+    setSaveError("");
+    try {
+      if (!onUpdateStatus) {
+        throw new Error("Status updates are unavailable. Please try again later.");
+      }
+      await onUpdateStatus(enquiry.id, currentStatus, internalNotes);
+      setSavedSuccess(true);
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = setTimeout(() => {
+        setSavedSuccess(false);
+        onClose();
+      }, 600);
+    } catch (error) {
       setSavedSuccess(false);
-      onClose();
-    }, 600);
+      setSaveError(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to save the enquiry. Please try again."
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const statusBadgeClass =
@@ -251,6 +268,7 @@ export default function CollegeDetailModal({
                   key={value}
                   type="button"
                   onClick={() => setCurrentStatus(value)}
+                  disabled={isSaving}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     currentStatus === value
                       ? activeClass
@@ -272,8 +290,10 @@ export default function CollegeDetailModal({
               id="internal-team-notes"
               value={internalNotes}
               onChange={(e) => setInternalNotes(e.target.value)}
+              disabled={isSaving}
               placeholder="Add follow-up notes, discussion summary, or next actions..."
               rows={3}
+              maxLength={500}
               className="w-full text-xs p-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] resize-none"
             />
           </div>
@@ -287,11 +307,17 @@ export default function CollegeDetailModal({
                 <CheckCircle2 size={14} /> Saved successfully!
               </span>
             )}
+            {saveError && (
+              <span role="alert" className="text-red-600 font-medium">
+                {saveError}
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
+              disabled={isSaving}
               className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer"
             >
               Cancel
@@ -299,9 +325,10 @@ export default function CollegeDetailModal({
             <button
               type="button"
               onClick={handleSave}
+              disabled={isSaving}
               className="px-5 py-2 rounded-xl text-xs font-semibold bg-[#2563EB] text-white hover:bg-[#1D4ED8] transition-colors shadow-xs cursor-pointer"
             >
-              Save Changes
+              {isSaving ? "Saving..." : "Save Changes"}
             </button>
           </div>
         </div>

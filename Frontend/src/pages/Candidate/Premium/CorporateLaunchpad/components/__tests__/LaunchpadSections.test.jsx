@@ -53,10 +53,11 @@ describe("TwelveMonthJourney", () => {
     expect(screen.getByText("45-day commitment")).toBeInTheDocument();
   });
 
-  it("uses the usual defaults when no program data is given", () => {
+  it("does not invent a fee when no program data is given", () => {
     render(<TwelveMonthJourney />);
 
-    expect(screen.getByText("Submit your details and pay the ₹1,000 registration fee.")).toBeInTheDocument();
+    expect(screen.getByText(/complete the registration payment once the fee is published/i)).toBeInTheDocument();
+    expect(screen.queryByText(/₹1,000/)).not.toBeInTheDocument();
     expect(screen.getByText("Within 60 days")).toBeInTheDocument();
   });
 });
@@ -94,7 +95,7 @@ describe("ProgramInvestment", () => {
     expect(screen.queryByRole("button", { name: /register for/i })).not.toBeInTheDocument();
   });
 
-  it("never shows a negative remaining fee", () => {
+  it("treats a registration charge above the program fee as unavailable", () => {
     render(
       <ProgramInvestment
         programData={{ ...programData, price: 1000, registrationCharge: 5000 }}
@@ -103,6 +104,9 @@ describe("ProgramInvestment", () => {
       />
     );
 
-    expect(screen.getAllByText("₹0").length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(/Pricing is not available right now/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByText("₹0")).not.toBeInTheDocument();
   });
 });

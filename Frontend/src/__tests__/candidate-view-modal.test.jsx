@@ -17,6 +17,10 @@ vi.mock("../utils/api", () => ({
   default: apiMocks,
 }));
 
+vi.mock("../utils/privateApi", () => ({
+  default: apiMocks,
+}));
+
 vi.mock("react-hot-toast", () => ({
   default: toastMocks,
 }));
@@ -126,48 +130,7 @@ describe("candidate-management service", () => {
 describe("CandidateViewModal", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    apiMocks.get.mockImplementation((url) => {
-      if (url.endsWith("/program-enrollments")) {
-        return Promise.resolve({
-          data: {
-            success: true,
-            data: [
-              {
-                id: "program-1",
-                type: "CAREER_SUPPORT",
-                programName: "Career Support Program",
-                planName: "3 Months Career Support",
-                status: "Active",
-                statusLabel: "Active",
-                rawStatus: "ACTIVE",
-                enrolledAt: "2026-09-10T10:00:00.000Z",
-                validUntil: "2026-12-10T10:00:00.000Z",
-                formattedAmountPaid: "\u20B9999",
-              },
-            ],
-          },
-        });
-      }
-      if (url.endsWith("/paid-services")) {
-        return Promise.resolve({
-          data: {
-            success: true,
-            data: [
-              {
-                id: "paid-1",
-                type: "PAID_SERVICE",
-                kind: "PAYMENT",
-                title: "Managed Hiring Application",
-                description: "Amazon Software Developer Intern",
-                formattedAmount: "\u20B91,299",
-                status: "Paid",
-                statusLabel: "Paid",
-                dateLabel: "10 Sep 2026",
-              },
-            ],
-          },
-        });
-      }
+    apiMocks.get.mockImplementation(() => {
       return Promise.resolve({
         data: {
           success: true,
@@ -196,6 +159,47 @@ describe("CandidateViewModal", () => {
               openToWork: true,
             },
             resume: { url: "https://res.cloudinary.com/demo/image/upload/v1/hireshala/old_resume.pdf" },
+            programEnrollments: [
+              {
+                id: "program-1",
+                type: "CAREER_SUPPORT",
+                programName: "Career Support Program",
+                planName: "3 Months Career Support",
+                status: "Active",
+                statusLabel: "Active",
+                rawStatus: "ACTIVE",
+                enrolledAt: "2026-09-10T10:00:00.000Z",
+                validUntil: "2026-12-10T10:00:00.000Z",
+                formattedAmountPaid: "\u20B9999",
+              },
+            ],
+            paidServices: [
+              {
+                id: "paid-1",
+                moduleType: "CORPORATE_LAUNCHPAD",
+                referenceId: "launchpad-1",
+                kind: "PAYMENT",
+                title: "Corporate Launchpad",
+                description: "Corporate Launchpad payment",
+                amount: 4999,
+                formattedAmount: "\u20B94,999",
+                status: "Paid",
+                statusLabel: "Paid",
+                dateLabel: "10 Sep 2026",
+              },
+              {
+                id: "paid-2",
+                moduleType: "INTERNSHIP_PROGRAM",
+                referenceId: "internship-1",
+                kind: "PAYMENT",
+                title: "Internship Program",
+                description: "Internship Program payment",
+                amount: 1999,
+                formattedAmount: "\u20B91,999",
+                status: "Paid",
+                statusLabel: "Paid",
+              },
+            ],
           },
         },
       });
@@ -204,6 +208,21 @@ describe("CandidateViewModal", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("shows the student's program enrollment count in the overview", async () => {
+    render(<CandidateViewModal user={baseStudent} onClose={vi.fn()} />);
+
+    expect(
+      await screen.findByLabelText("1 program enrollments")
+    ).toBeInTheDocument();
+    expect(apiMocks.get).toHaveBeenCalledWith(
+      "/admin/candidate-management/students/cand-1"
+    );
+    expect(await screen.findByLabelText("2 paid services")).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("Total paid amount ₹6,998")
+    ).toBeInTheDocument();
   });
 
   it("renders a single top-level Edit button without Profile text and edits only the active section", async () => {
@@ -350,12 +369,12 @@ describe("CandidateViewModal", () => {
     fireEvent.click(screen.getByRole("button", { name: "Program Enrollments" }));
     expect(await screen.findByText("Career Support Program")).toBeInTheDocument();
     expect(apiMocks.get).toHaveBeenCalledWith(
-      "/admin/candidate-management/students/cand-1/program-enrollments"
+      "/admin/candidate-management/students/cand-1"
     );
     fireEvent.click(screen.getByRole("button", { name: "Paid Services & Activities" }));
-    expect(await screen.findByText("Managed Hiring Application")).toBeInTheDocument();
+    expect(await screen.findByText("Corporate Launchpad")).toBeInTheDocument();
     expect(apiMocks.get).toHaveBeenCalledWith(
-      "/admin/candidate-management/students/cand-1/paid-services"
+      "/admin/candidate-management/students/cand-1"
     );
   });
 
@@ -528,31 +547,9 @@ describe("CandidateViewModal", () => {
     );
   });
 
-  it("loads real program enrollments and clears stale rows when switching candidates", async () => {
+  it("uses profile enrollments and clears stale rows when switching candidates", async () => {
     apiMocks.get.mockImplementation((url) => {
-      if (url.endsWith("/program-enrollments")) {
-        if (url.includes("cand-1")) {
-          return Promise.resolve({
-            data: {
-              success: true,
-              data: [
-                {
-                  id: "program-1",
-                  type: "CAREER_SUPPORT",
-                  programName: "Career Support Program",
-                  planName: "3 Months Career Support",
-                  status: "Active",
-                  statusLabel: "Active",
-                  rawStatus: "ACTIVE",
-                  formattedAmountPaid: "\u20B9999",
-                },
-              ],
-            },
-          });
-        }
-        return Promise.resolve({ data: { success: true, data: [] } });
-      }
-
+      const isFirstCandidate = url.endsWith("/cand-1");
       return Promise.resolve({
         data: {
           success: true,
@@ -561,6 +558,20 @@ describe("CandidateViewModal", () => {
             userId: { _id: "user-1", email: "aditi@example.com" },
             firstName: "Aditi",
             lastName: "Sharma",
+            programEnrollments: isFirstCandidate
+              ? [
+                  {
+                    id: "program-1",
+                    type: "CAREER_SUPPORT",
+                    programName: "Career Support Program",
+                    planName: "3 Months Career Support",
+                    status: "Active",
+                    statusLabel: "Active",
+                    rawStatus: "ACTIVE",
+                    formattedAmountPaid: "\u20B9999",
+                  },
+                ]
+              : [],
           },
         },
       });
@@ -575,7 +586,7 @@ describe("CandidateViewModal", () => {
     expect(await screen.findByText("Career Support Program")).toBeInTheDocument();
     expect(screen.getByText("Paid: \u20B9999")).toBeInTheDocument();
     expect(apiMocks.get).toHaveBeenCalledWith(
-      "/admin/candidate-management/students/cand-1/program-enrollments"
+      "/admin/candidate-management/students/cand-1"
     );
 
     rerender(
@@ -595,8 +606,12 @@ describe("CandidateViewModal", () => {
       await screen.findByText("No program enrollments available.")
     ).toBeInTheDocument();
     expect(screen.queryByText("Career Support Program")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Overview" }));
+    expect(
+      await screen.findByLabelText("0 program enrollments")
+    ).toBeInTheDocument();
     expect(apiMocks.get).toHaveBeenCalledWith(
-      "/admin/candidate-management/students/cand-2/program-enrollments"
+      "/admin/candidate-management/students/cand-2"
     );
   });
 

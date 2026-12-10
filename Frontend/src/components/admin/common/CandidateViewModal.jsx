@@ -7,9 +7,10 @@ import {
   uploadStudentResumeFile,
   fetchStudentResumeBlob,
   getStudentPaymentHistory,
-  getStudentProgramEnrollments,
-  getStudentPaidServices,
 } from "../../../services/admin/candidate-management";
+
+const formatInrAmount = (amount) =>
+  `₹${Number(amount || 0).toLocaleString("en-IN")}`;
 
 const formatYesNoFlag = (flag, fallback) => {
   if (flag === undefined) return fallback;
@@ -152,6 +153,12 @@ function normalizeProfileResponse(profile, fallback = {}) {
       fallback.profileCompletionPercentage,
     profileCompleted:
       profile.profileCompleted ?? fallback.profileCompleted,
+    programEnrollments: Array.isArray(profile.programEnrollments)
+      ? profile.programEnrollments
+      : fallback.programEnrollments || [],
+    paidServices: Array.isArray(profile.paidServices)
+      ? profile.paidServices
+      : fallback.paidServices || [],
   };
 }
 
@@ -450,6 +457,13 @@ function OverviewTabContent({
   college,
   passingYear,
   accountCreated,
+  programEnrollmentCount,
+  programEnrollmentsLoading,
+  programEnrollmentsError,
+  paidServiceCount,
+  totalPaidAmount,
+  paidServicesLoading,
+  paidServicesError,
 }) {
   const updateField = (key) => (e) =>
     setSectionForm((prev) => ({ ...prev, [key]: e.target.value }));
@@ -539,18 +553,63 @@ function OverviewTabContent({
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
           <div>
-            <span className="text-[11px] font-medium text-slate-400 block mb-0.5">Paid Job Services</span>
-            <span className="text-xl font-bold text-slate-900 block">1</span>
-            <span className="text-[11px] text-slate-400 mt-0.5 block">Managed Hiring</span>
+            <span className="text-[11px] font-medium text-slate-400 block mb-0.5">Paid Services</span>
+            <span
+              className="text-xl font-bold text-slate-900 block"
+              aria-label={
+                paidServicesLoading
+                  ? "Loading paid services"
+                  : paidServicesError
+                    ? "Paid services unavailable"
+                    : `${paidServiceCount} paid services`
+              }
+            >
+              {paidServicesLoading
+                ? "..."
+                : paidServicesError
+                  ? "—"
+                  : paidServiceCount}
+            </span>
+            <span className="text-[11px] text-slate-400 mt-0.5 block">Successful payments</span>
           </div>
           <div>
             <span className="text-[11px] font-medium text-slate-400 block mb-0.5">Program Enrollments</span>
-            <span className="text-xl font-bold text-slate-900 block">2</span>
+            <span
+              className="text-xl font-bold text-slate-900 block"
+              aria-label={
+                programEnrollmentsLoading
+                  ? "Loading program enrollments"
+                  : programEnrollmentsError
+                    ? "Program enrollments unavailable"
+                    : `${programEnrollmentCount} program enrollments`
+              }
+            >
+              {programEnrollmentsLoading
+                ? "..."
+                : programEnrollmentsError
+                  ? "—"
+                  : programEnrollmentCount}
+            </span>
             <span className="text-[11px] text-slate-400 mt-0.5 block">Career + Internship</span>
           </div>
           <div>
             <span className="text-[11px] font-medium text-slate-400 block mb-0.5">Total Paid Amount</span>
-            <span className="text-xl font-bold text-slate-900 block">â‚¹11,298</span>
+            <span
+              className="text-xl font-bold text-slate-900 block"
+              aria-label={
+                paidServicesLoading
+                  ? "Loading total paid amount"
+                  : paidServicesError
+                    ? "Total paid amount unavailable"
+                    : `Total paid amount ${formatInrAmount(totalPaidAmount)}`
+              }
+            >
+              {paidServicesLoading
+                ? "..."
+                : paidServicesError
+                  ? "—"
+                  : formatInrAmount(totalPaidAmount)}
+            </span>
             <span className="text-[11px] text-slate-400 mt-0.5 block">Successful payments</span>
           </div>
           <div>
@@ -793,11 +852,15 @@ export const CandidateViewModal = memo(function CandidateViewModal({
   const [paymentHistoryError, setPaymentHistoryError] = useState("");
 
   const [programEnrollments, setProgramEnrollments] = useState([]);
-  const [programEnrollmentsLoading, setProgramEnrollmentsLoading] = useState(false);
+  const [programEnrollmentsLoading, setProgramEnrollmentsLoading] = useState(
+    Boolean(user?.candidateId || user?._id || user?.id)
+  );
   const [programEnrollmentsError, setProgramEnrollmentsError] = useState("");
 
   const [paidServices, setPaidServices] = useState([]);
-  const [paidServicesLoading, setPaidServicesLoading] = useState(false);
+  const [paidServicesLoading, setPaidServicesLoading] = useState(
+    Boolean(user?.candidateId || user?._id || user?.id)
+  );
   const [paidServicesError, setPaidServicesError] = useState("");
 
   const [isReplacingResume, setIsReplacingResume] = useState(false);
@@ -823,10 +886,13 @@ export const CandidateViewModal = memo(function CandidateViewModal({
     setPaymentHistoryLoading(activeTab === "Payment History");
     setPaymentHistoryError("");
     setProgramEnrollments([]);
-    setProgramEnrollmentsLoading(activeTab === "Program Enrollments");
+    setProgramEnrollmentsLoading(
+      Boolean(user.candidateId || user._id || user.id) &&
+        (activeTab === "Overview" || activeTab === "Program Enrollments")
+    );
     setProgramEnrollmentsError("");
     setPaidServices([]);
-    setPaidServicesLoading(activeTab === "Paid Services & Activities");
+    setPaidServicesLoading(Boolean(user.candidateId || user._id || user.id));
     setPaidServicesError("");
   }
 
@@ -841,15 +907,59 @@ export const CandidateViewModal = memo(function CandidateViewModal({
     let cancelled = false;
     getStudentById(idToFetch)
       .then((res) => {
-        if (cancelled || !res?.success) return;
+        if (cancelled) return;
+        if (!res?.success) {
+          setProgramEnrollments([]);
+          setProgramEnrollmentsError(
+            res?.error?.message || "Failed to load program enrollments"
+          );
+          setProgramEnrollmentsLoading(false);
+          setPaidServices([]);
+          setPaidServicesError(res?.error?.message || "Failed to load paid services");
+          setPaidServicesLoading(false);
+          return;
+        }
         const fullProfile = res.data?.data;
         if (fullProfile) {
           setCandidateData((prev) => normalizeProfileResponse(fullProfile, prev));
+          const hasProgramEnrollments = Array.isArray(
+            fullProfile.programEnrollments
+          );
+          setProgramEnrollments(
+            hasProgramEnrollments ? fullProfile.programEnrollments : []
+          );
+          setProgramEnrollmentsError(
+            hasProgramEnrollments
+              ? ""
+              : "Program enrollments are unavailable in the profile response"
+          );
+          const hasPaidServices = Array.isArray(fullProfile.paidServices);
+          setPaidServices(hasPaidServices ? fullProfile.paidServices : []);
+          setPaidServicesError(
+            hasPaidServices
+              ? ""
+              : "Paid services are unavailable in the profile response"
+          );
+        } else {
+          setProgramEnrollments([]);
+          setProgramEnrollmentsError("Failed to load program enrollments");
+          setPaidServices([]);
+          setPaidServicesError("Failed to load paid services");
         }
+        setProgramEnrollmentsLoading(false);
+        setPaidServicesLoading(false);
       })
       .catch((err) => {
         if (!cancelled) {
           console.error("Failed to load student profile details:", err);
+          setProgramEnrollments([]);
+          setProgramEnrollmentsError(
+            err?.message || "Failed to load program enrollments"
+          );
+          setProgramEnrollmentsLoading(false);
+          setPaidServices([]);
+          setPaidServicesError(err?.message || "Failed to load paid services");
+          setPaidServicesLoading(false);
         }
       });
 
@@ -905,83 +1015,14 @@ export const CandidateViewModal = memo(function CandidateViewModal({
     };
   }, [activeTab, paymentCandidateId]);
 
-  useEffect(() => {
-    if (activeTab !== "Program Enrollments" || !paymentCandidateId) {
-      return undefined;
-    }
-
-    let cancelled = false;
-
-    getStudentProgramEnrollments(paymentCandidateId)
-      .then((res) => {
-        if (cancelled) return;
-        if (!res?.success) {
-          setProgramEnrollments([]);
-          setProgramEnrollmentsError(
-            res?.error?.message || "Failed to load program enrollments"
-          );
-          return;
-        }
-        const payload = res?.data?.data ?? res?.data;
-        setProgramEnrollments(Array.isArray(payload) ? payload : []);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setProgramEnrollments([]);
-        setProgramEnrollmentsError(
-          err?.message || "Failed to load program enrollments"
-        );
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setProgramEnrollmentsLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTab, paymentCandidateId]);
-
-  useEffect(() => {
-    if (activeTab !== "Paid Services & Activities" || !paymentCandidateId) {
-      return undefined;
-    }
-
-    let cancelled = false;
-
-    getStudentPaidServices(paymentCandidateId)
-      .then((res) => {
-        if (cancelled) return;
-        if (!res?.success) {
-          setPaidServices([]);
-          setPaidServicesError(
-            res?.error?.message || "Failed to load paid services"
-          );
-          return;
-        }
-        const payload = res?.data?.data ?? res?.data;
-        setPaidServices(Array.isArray(payload) ? payload : []);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setPaidServices([]);
-        setPaidServicesError(err?.message || "Failed to load paid services");
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setPaidServicesLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTab, paymentCandidateId]);
-
   if (!user) return null;
 
   const isBlocked = localBlocked;
+  const paidServiceCount = paidServices.length;
+  const totalPaidAmount = paidServices.reduce((total, service) => {
+    const amount = Number(service.amount);
+    return total + (Number.isFinite(amount) ? amount : 0);
+  }, 0);
 
   const handleBlockClick = () => {
     if (onBlock) {
@@ -1570,14 +1611,6 @@ export const CandidateViewModal = memo(function CandidateViewModal({
                           setPaymentHistoryLoading(true);
                           setPaymentHistoryError("");
                         }
-                        if (tab === "Program Enrollments") {
-                          setProgramEnrollmentsLoading(true);
-                          setProgramEnrollmentsError("");
-                        }
-                        if (tab === "Paid Services & Activities") {
-                          setPaidServicesLoading(true);
-                          setPaidServicesError("");
-                        }
                       }}
                       className={`w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer block ${isActive
                         ? "bg-blue-50/80 text-[#0A58D0] font-bold"
@@ -1612,6 +1645,13 @@ export const CandidateViewModal = memo(function CandidateViewModal({
                     college={college}
                     passingYear={passingYear}
                     accountCreated={accountCreated}
+                    programEnrollmentCount={programEnrollments.length}
+                    programEnrollmentsLoading={programEnrollmentsLoading}
+                    programEnrollmentsError={programEnrollmentsError}
+                    paidServiceCount={paidServiceCount}
+                    totalPaidAmount={totalPaidAmount}
+                    paidServicesLoading={paidServicesLoading}
+                    paidServicesError={paidServicesError}
                   />
                 )}
 
@@ -1894,11 +1934,11 @@ export const CandidateViewModal = memo(function CandidateViewModal({
                                 Valid till {formatRecordDate(program.validUntil)}
                               </p>
                             )}
-                            <p className="text-xs font-mono font-semibold text-slate-700">
-                              {program.formattedAmountPaid
-                                ? `Paid: ${program.formattedAmountPaid}`
-                                : "Payment not recorded"}
-                            </p>
+                            {program.formattedAmountPaid && (
+                              <p className="text-xs font-mono font-semibold text-slate-700">
+                                Paid: {program.formattedAmountPaid}
+                              </p>
+                            )}
                           </div>
                         ))}
                       </div>

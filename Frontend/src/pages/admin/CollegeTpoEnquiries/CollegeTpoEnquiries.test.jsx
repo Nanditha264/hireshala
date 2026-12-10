@@ -1,10 +1,14 @@
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { vi, test, expect } from "vitest";
 import CollegeEnquiries from "./CollegeTpoEnquiries";
-import { getAllCollegeEnquiries } from "../../../services/college/collegeEnquiry";
+import {
+  getAllCollegeEnquiries,
+  updateCollegeEnquiry,
+} from "../../../services/college/collegeEnquiry";
 
 vi.mock("../../../services/college/collegeEnquiry", () => ({
   getAllCollegeEnquiries: vi.fn(),
+  updateCollegeEnquiry: vi.fn(),
   createCollegeEnquiry: vi.fn(),
 }));
 
@@ -66,6 +70,71 @@ test("search filters the list", async () => {
   });
   expect(await screen.findByText("1 record")).toBeInTheDocument();
 });
+
+test.each([
+  ["New", "New College"],
+  ["In Progress", "In Progress College"],
+  ["Contacted", "Contacted College"],
+])("filters enquiries with %s status", async (status, collegeName) => {
+  getAllCollegeEnquiries.mockResolvedValue({
+    data: {
+      enquiries: [
+        { ...base, id: "new", collegeName: "New College", status: "NEW" },
+        { ...base, id: "in-progress", collegeName: "In Progress College", status: "IN_PROGRESS" },
+        { ...base, id: "contacted", collegeName: "Contacted College", status: "CONTACTED" },
+      ],
+    },
+  });
+  render(<CollegeEnquiries />);
+  await screen.findByText("3 records");
+
+  fireEvent.change(screen.getByDisplayValue("All statuses"), {
+    target: { value: status },
+  });
+
+  expect(await screen.findByText("1 record")).toBeInTheDocument();
+  expect(screen.getByText(collegeName)).toBeInTheDocument();
+});
+
+test("saves status changes to the API using backend status values", async () => {
+  const enquiry = {
+    ...base,
+    _id: "persisted-1",
+    collegeName: "Persistent College",
+    status: "NEW",
+    internalNotes: "",
+  };
+  getAllCollegeEnquiries.mockResolvedValue({
+    data: { enquiries: [enquiry], total: 1 },
+  });
+  updateCollegeEnquiry.mockResolvedValue({
+    data: {
+      enquiry: {
+        ...enquiry,
+        status: "IN_PROGRESS",
+        internalNotes: "Follow-up scheduled",
+      },
+    },
+  });
+
+  render(<CollegeEnquiries />);
+  await screen.findByText("Persistent College");
+  fireEvent.click(screen.getByRole("button", { name: "View" }));
+  fireEvent.click(screen.getByRole("button", { name: "Mark as In Progress" }));
+  fireEvent.change(screen.getByLabelText("Internal Team Notes"), {
+    target: { value: "Follow-up scheduled" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+
+  await waitFor(() => {
+    expect(updateCollegeEnquiry).toHaveBeenCalledWith("persisted-1", {
+      status: "IN_PROGRESS",
+      internalNotes: "Follow-up scheduled",
+    });
+  });
+  expect(await screen.findByText("Saved successfully!")).toBeInTheDocument();
+});
+
 test("displays contact numbers and student counts from API fields", async () => {
   getAllCollegeEnquiries.mockResolvedValue({
     data: {

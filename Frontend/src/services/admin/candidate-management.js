@@ -1,4 +1,4 @@
-import API from "../../utils/api";
+import PrivateApi from "../../utils/privateApi";
 import ApiResponseMessage from "../../utils/helper/apiResponseMessage";
 
 /**
@@ -6,7 +6,7 @@ import ApiResponseMessage from "../../utils/helper/apiResponseMessage";
  */
 export async function getCandidateAccountStats(params = {}) {
   try {
-    const response = await API.get("/admin/candidate-management/account-status/stats", {
+    const response = await PrivateApi.get("/admin/candidate-management/account-status/stats", {
       params,
     });
     return ApiResponseMessage.success(response.data);
@@ -21,7 +21,7 @@ export async function getCandidateAccountStats(params = {}) {
  */
 export async function getCandidatesList(params = {}) {
   try {
-    const response = await API.get("/admin/candidate-management/students", {
+    const response = await PrivateApi.get("/admin/candidate-management/students", {
       params,
     });
     return ApiResponseMessage.success(response.data);
@@ -36,7 +36,7 @@ export async function getCandidatesList(params = {}) {
  */
 export async function exportCandidatesData(params = {}) {
   try {
-    const response = await API.get("/admin/candidate-management/students/export", {
+    const response = await PrivateApi.get("/admin/candidate-management/students/export", {
       params,
     });
     return ApiResponseMessage.success(response.data);
@@ -53,7 +53,7 @@ export async function exportCandidatesData(params = {}) {
  */
 export async function toggleStudentStatus(id, payload = {}) {
   try {
-    const response = await API.patch(
+    const response = await PrivateApi.patch(
       `/admin/candidate-management/students/${id}/status`,
       payload
     );
@@ -70,7 +70,7 @@ export async function toggleStudentStatus(id, payload = {}) {
  */
 export async function deleteStudent(id) {
   try {
-    const response = await API.delete(
+    const response = await PrivateApi.delete(
       `/admin/candidate-management/students/${id}`
     );
     return ApiResponseMessage.success(response.data);
@@ -86,7 +86,7 @@ export async function deleteStudent(id) {
  */
 export async function getStudentById(id) {
   try {
-    const response = await API.get(
+    const response = await PrivateApi.get(
       `/admin/candidate-management/students/${id}`
     );
     return ApiResponseMessage.success(response.data);
@@ -102,7 +102,7 @@ export async function getStudentById(id) {
  */
 export async function createStudent(data) {
   try {
-    const response = await API.post(
+    const response = await PrivateApi.post(
       `/admin/candidate-management/students`,
       data
     );
@@ -118,7 +118,7 @@ export async function createStudent(data) {
  */
 export async function getStudentAnalytics(params = {}) {
   try {
-    const response = await API.get("/admin/candidate-management/analytics", {
+    const response = await PrivateApi.get("/admin/candidate-management/analytics", {
       params,
     });
     return ApiResponseMessage.success(response.data);
@@ -135,7 +135,7 @@ export async function getStudentAnalytics(params = {}) {
  */
 export async function updateStudentProfile(id, data = {}) {
   try {
-    const response = await API.patch(
+    const response = await PrivateApi.patch(
       `/admin/candidate-management/students/${id}`,
       data
     );
@@ -152,44 +152,12 @@ export async function updateStudentProfile(id, data = {}) {
  */
 export async function getStudentPaymentHistory(id) {
   try {
-    const response = await API.get(
+    const response = await PrivateApi.get(
       `/admin/candidate-management/students/${id}/payments`
     );
     return ApiResponseMessage.success(response.data);
   } catch (err) {
     console.error("Failed to fetch student payment history:", err);
-    return ApiResponseMessage.err(err);
-  }
-}
-
-/**
- * Fetch a candidate's program enrollments
- * @param {string} id - Candidate MongoDB _id, userId, or uniqueId
- */
-export async function getStudentProgramEnrollments(id) {
-  try {
-    const response = await API.get(
-      `/admin/candidate-management/students/${id}/program-enrollments`
-    );
-    return ApiResponseMessage.success(response.data);
-  } catch (err) {
-    console.error("Failed to fetch student program enrollments:", err);
-    return ApiResponseMessage.err(err);
-  }
-}
-
-/**
- * Fetch a candidate's paid services and activities
- * @param {string} id - Candidate MongoDB _id, userId, or uniqueId
- */
-export async function getStudentPaidServices(id) {
-  try {
-    const response = await API.get(
-      `/admin/candidate-management/students/${id}/paid-services`
-    );
-    return ApiResponseMessage.success(response.data);
-  } catch (err) {
-    console.error("Failed to fetch student paid services:", err);
     return ApiResponseMessage.err(err);
   }
 }
@@ -208,7 +176,7 @@ export async function uploadStudentResumeFile(file, { onUploadProgress } = {}) {
       },
       ...(onUploadProgress ? { onUploadProgress } : {}),
     };
-    const response = await API.post("/uploads/cloudinary", formData, config);
+    const response = await PrivateApi.post("/uploads/cloudinary", formData, config);
     return ApiResponseMessage.success(response.data);
   } catch (err) {
     console.error("Failed to upload resume file:", err);
@@ -222,7 +190,7 @@ export async function uploadStudentResumeFile(file, { onUploadProgress } = {}) {
  */
 export async function fetchStudentResumeBlob(id) {
   try {
-    const response = await API.get(
+    const response = await PrivateApi.get(
       `/admin/candidate-management/students/${id}/resume`,
       { responseType: "blob" }
     );
@@ -262,6 +230,4 @@ export default {
   uploadStudentResumeFile,
   fetchStudentResumeBlob,
   getStudentPaymentHistory,
-  getStudentProgramEnrollments,
-  getStudentPaidServices,
 };

@@ -13,10 +13,12 @@ import {
   updateAdminRecruiterStatus,
   updateAdminRecruiterAccess,
 } from '../../../services/admin/admin-recruiters';
+import { updateAdminRecruiterPlan } from '../../../services/admin/admin-recruiter-plans';
 import {
   mapBackendRecruiters,
   mergeRecruiterDetails,
   mergeRecruiterOverview,
+  mergeRecruiterPlan,
   toUiAccessFields,
   toBackendRecruiterStatus,
   toUiRecruiterStatus,
@@ -248,6 +250,33 @@ export default function RecruiterAccountStatus() {
 
   const handleDeleteRecruiter = (id, reason) => handleAccessAction(id, 'delete', reason);
 
+  const handleUpdatePlan = async (recruiterId, payload) => {
+    const res = await updateAdminRecruiterPlan(recruiterId, payload);
+    if (!res?.success) {
+      const message =
+        res?.fieldErrors?.[0]?.message ||
+        res?.message ||
+        'Failed to update recruiter plan';
+      toast.error(message);
+      return { success: false, message };
+    }
+
+    const savedPlan = res.data?.data || res.data;
+    setData((prev) =>
+      prev.map((r) => (r.id === recruiterId ? mergeRecruiterPlan(r, savedPlan) : r))
+    );
+    setSelectedRecruiter((current) =>
+      current && current.id === recruiterId ? mergeRecruiterPlan(current, savedPlan) : current
+    );
+
+    toast.success(
+      savedPlan?.planType === 'Custom'
+        ? 'Custom Credit Plan saved'
+        : 'Switched to Free Plan'
+    );
+    return { success: true, data: savedPlan };
+  };
+
   const handleView = async (recruiter) => {
     setSelectedRecruiter(recruiter);
     setViewMode('details');
@@ -337,6 +366,7 @@ export default function RecruiterAccountStatus() {
         onUpdateStatus={handleUpdateStatus}
         onAccessAction={handleAccessAction}
         onUpdateRecruiter={handleUpdateRecruiter}
+        onUpdatePlan={handleUpdatePlan}
         onDelete={handleDeleteRecruiter}
       />
     );

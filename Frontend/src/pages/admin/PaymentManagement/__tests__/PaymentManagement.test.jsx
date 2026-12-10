@@ -211,7 +211,7 @@ describe("Admin PaymentManagement live integration", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close modal" }));
   });
 
-  it("supports search input, date range inputs, presets, analytics period tabs, and Reset Filters", async () => {
+  it("supports search input, date range inputs, presets, analytics period tabs, and omits Reset Filters", async () => {
     expect(getPresetDateRange("This Month").fromDate).toMatch(/^\d{4}-\d{2}-01$/);
     expect(getPresetDateRange("This Year").fromDate).toMatch(/^\d{4}-01-01$/);
     expect(getPresetDateRange("All Time")).toEqual({ fromDate: "", toDate: "" });
@@ -245,11 +245,9 @@ describe("Admin PaymentManagement live integration", () => {
       );
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Reset Filters/i }));
-    await waitFor(() => {
-      expect(screen.getByLabelText("From Date").value).toBe("");
-      expect(screen.getByLabelText("To Date").value).toBe("");
-    });
+    expect(
+      screen.queryByRole("button", { name: /Reset Filters/i })
+    ).not.toBeInTheDocument();
   });
 
   it("displays explicit error states with retry when API requests fail", async () => {

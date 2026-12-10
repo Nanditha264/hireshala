@@ -19,18 +19,33 @@ export const REVIEW_JOB_QUEUE_STATUSES = ["UNDER_REVIEW", "REJECTED", "RECHECK"]
 
 const PAGE_SIZE = 50; // backend maximum per request
 
+const isUnsupportedRecheckError = (status, result) =>
+  status === "RECHECK" &&
+  (result?.error?.status === 400 ||
+    String(result?.message || "").toLowerCase().includes("validation failed"));
+
 /** All jobs in the review queue, or an error message. */
 export const loadReviewJobs = async () => {
   const results = await Promise.all(
-    REVIEW_JOB_QUEUE_STATUSES.map((status) => getAdminJobs({ status }))
+    REVIEW_JOB_QUEUE_STATUSES.map(async (status) => ({
+      status,
+      result: await getAdminJobs({ status }),
+    }))
   );
 
-  const failed = results.find((result) => !result.success);
+  const failed = results.find(
+    ({ status, result }) => !result.success && !isUnsupportedRecheckError(status, result)
+  );
   if (failed) {
-    return { items: [], error: failed.message || "Failed to load jobs" };
+    return { items: [], error: failed.result.message || "Failed to load jobs" };
   }
 
-  return { items: mapBackendJobs(results.flatMap((result) => result.data?.data || [])), error: "" };
+  return {
+    items: mapBackendJobs(
+      results.flatMap(({ result }) => (result.success ? result.data?.data || [] : []))
+    ),
+    error: "",
+  };
 };
 
 const loadInternshipPages = async (status) => {
@@ -41,6 +56,9 @@ const loadInternshipPages = async (status) => {
   while (page <= totalPages) {
     const result = await getAdminInternships({ page, limit: PAGE_SIZE, status });
     if (!result.success) {
+      if (isUnsupportedRecheckError(status, result)) {
+        return { items: [], error: "" };
+      }
       return { items: [], error: result.message || "Failed to load internships" };
     }
     const payload = result.data?.data;

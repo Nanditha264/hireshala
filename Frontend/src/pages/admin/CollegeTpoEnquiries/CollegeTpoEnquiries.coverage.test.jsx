@@ -3,6 +3,7 @@ import { render, screen, act, waitFor } from "@testing-library/react";
 
 const h = vi.hoisted(() => ({
   getAll: vi.fn(),
+  update: vi.fn(),
   exportToCsv: vi.fn(),
   stats: [],
   table: {},
@@ -11,6 +12,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("../../../services/college/collegeEnquiry", () => ({
   getAllCollegeEnquiries: (...args) => h.getAll(...args),
+  updateCollegeEnquiry: (...args) => h.update(...args),
 }));
 
 vi.mock("../../../components/admin/common", () => ({
@@ -299,8 +301,9 @@ describe("CollegeTpoEnquiries (coverage)", () => {
       expect(names()).toEqual([]);
     });
 
-    it("passes the state options to the table", () => {
-      expect(h.table.states).toContain("Delhi");
+    it("derives state and requirement options from loaded enquiries", () => {
+      expect(h.table.states).toEqual(["Madhya Pradesh", "Maharashtra"]);
+      expect(h.table.requirements).toEqual(["Hiring", "Internship", "Training"]);
     });
   });
 
@@ -319,18 +322,49 @@ describe("CollegeTpoEnquiries (coverage)", () => {
       expect(screen.getByTestId("detail").textContent).toBe("");
     });
 
-    it("updates status and notes for the matching enquiry only", () => {
-      act(() => h.detail.onUpdateStatus("a1", "Resolved", "new note"));
+    it("persists status and notes, then updates only the matching enquiry", async () => {
+      h.update.mockResolvedValue({
+        data: {
+          enquiry: {
+            _id: "a1",
+            status: "CONTACTED",
+            internalNotes: "new note",
+          },
+        },
+      });
+
+      await act(async () => {
+        await h.detail.onUpdateStatus("a1", "Contacted", "new note");
+      });
+
+      expect(h.update).toHaveBeenCalledWith("a1", {
+        status: "CONTACTED",
+        internalNotes: "new note",
+      });
       const a = h.table.enquiries.find((e) => e.id === "a1");
       const b = h.table.enquiries.find((e) => e.id === "b2");
-      expect(a.status).toBe("Resolved");
+      expect(a.status).toBe("Contacted");
       expect(a.notes).toBe("new note");
       expect(b.status).toBe("Resolved");
-      expect(b.notes).toBeUndefined();
+      expect(b.notes).toBe("");
     });
 
-    it("keeps existing notes when no new notes are given", () => {
-      act(() => h.detail.onUpdateStatus("a1", "In Progress", undefined));
+    it("omits notes from the update when no new notes are given", async () => {
+      h.update.mockResolvedValue({
+        data: {
+          enquiry: {
+            _id: "a1",
+            status: "IN_PROGRESS",
+            internalNotes: "old note",
+          },
+        },
+      });
+
+      await act(async () => {
+        await h.detail.onUpdateStatus("a1", "In Progress", undefined);
+      });
+
+      expect(h.update).toHaveBeenCalledWith("a1", { status: "IN_PROGRESS" });
       const a = h.table.enquiries.find((e) => e.id === "a1");
       expect(a.status).toBe("In Progress");
       expect(a.notes).toBe("old note");
