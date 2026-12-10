@@ -6,11 +6,14 @@ import {
   findRecruiterCompany,
   findRecruiterJobs,
   findRecruiterInternships,
+  findFreeJobPricing,
   countApplicationsForPosts,
   findApplicationsWithStatus,
 } from "../repositories/recruiter-overview.repository.js";
+import { mapRecruiterToPlanDto } from "../repositories/recruiter-plan.repository.js";
 import {
   HIRED_STATUSES,
+  isPaidPost,
   buildRecruiterStats,
   mapHiredCandidate,
   mapRecruiterProfile,
@@ -28,6 +31,43 @@ const toHiredRow = (application, candidates, jobsById, internshipsById) => {
   return mapHiredCandidate(application, candidate, post, isInternship);
 };
 
+const summarizePostingCounts = (jobs, internships, now) => {
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const endOfMonth = new Date(
+    now.getFullYear(),
+    now.getMonth() + 1,
+    0,
+    23,
+    59,
+    59,
+    999
+  );
+  const counts = {
+    freeTotal: 0,
+    freeThisMonth: 0,
+    paidTotal: 0,
+    paidThisMonth: 0,
+  };
+
+  for (const post of [...jobs, ...internships]) {
+    if (post.status === "DRAFT" || post.status === "PENDING_PAYMENT") continue;
+    const paid = isPaidPost(post);
+    const createdAt = post.createdAt ? new Date(post.createdAt) : null;
+    const isThisMonth =
+      Boolean(createdAt) && createdAt >= startOfMonth && createdAt <= endOfMonth;
+
+    if (paid) {
+      counts.paidTotal += 1;
+      if (isThisMonth) counts.paidThisMonth += 1;
+    } else {
+      counts.freeTotal += 1;
+      if (isThisMonth) counts.freeThisMonth += 1;
+    }
+  }
+
+  return counts;
+};
+
 /**
  * Everything the admin Recruiter Account Details page shows that is not in the
  * recruiter list: full profile, company, post and application counts, and the
@@ -40,10 +80,11 @@ export const getRecruiterOverviewService = async (recruiterId) => {
     throw new ApiError(404, "Recruiter not found");
   }
 
-  const [company, jobs, internships] = await Promise.all([
+  const [company, jobs, internships, freePricing] = await Promise.all([
     findRecruiterCompany(recruiter),
     findRecruiterJobs(recruiterId),
     findRecruiterInternships(recruiterId),
+    findFreeJobPricing(),
   ]);
 
   const postIds = {
@@ -63,11 +104,14 @@ export const getRecruiterOverviewService = async (recruiterId) => {
   const internshipsById = indexById(internships);
 
   const access = (await getAccessSummaries([recruiter._id]))(recruiter._id);
+  const now = new Date();
+  const postingCounts = summarizePostingCounts(jobs, internships, now);
 
   return {
     access,
     profile: mapRecruiterProfile(recruiter),
     company: mapRecruiterCompany(company, recruiter),
+    plan: mapRecruiterToPlanDto(recruiter, postingCounts, freePricing, now),
     stats: buildRecruiterStats({
       jobs,
       internships,

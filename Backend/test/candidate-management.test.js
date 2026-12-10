@@ -12,6 +12,9 @@ import candidateManagementRepository from "../src/modules/admin/candidate-manage
 import candidateManagementController from "../src/modules/admin/candidate-management/controllers/candidate-management.controller.js";
 import Candidate from "../src/modules/candidate/models/candidate.model.js";
 import User from "../src/modules/auth/models/user.model.js";
+import CareerGuidance from "../src/modules/career-guidance/models/career-guidance.model.js";
+import InternshipEnrollment from "../src/modules/admin/enrollment-management/models/internship-enrollment.model.js";
+import Payment, { PAYMENT_MODULES, PAYMENT_STATUSES } from "../src/modules/payment/models/payment.model.js";
 import ApiError from "../src/utils/apiError.util.js";
 import cloudinary, { isCloudinaryConfigured } from "../src/config/cloudinary.config.js";
 import env from "../src/config/env.config.js";
@@ -485,7 +488,12 @@ test("candidateManagementService.deleteStudentAccount deletes both candidate and
 });
 
 test("candidateManagementService.getStudentFullProfile fetches populated candidate profile", async () => {
-  const originalFindById = Candidate.findById;
+  const originals = {
+    candidateFindById: Candidate.findById,
+    careerGuidanceFindOne: CareerGuidance.findOne,
+    internshipEnrollmentFindOne: InternshipEnrollment.findOne,
+    paymentFind: Payment.find,
+  };
   try {
     Candidate.findById = () => ({
       populate: async () => null,
@@ -500,18 +508,79 @@ test("candidateManagementService.getStudentFullProfile fetches populated candida
       _id: "c1",
       firstName: "Neha",
       lastName: "Singh",
-      userId: { email: "neha@example.com", isActive: true },
+      userId: { _id: "u1", email: "neha@example.com", isActive: true },
     };
+    const careerGuidance = {
+      _id: "career-1",
+      planName: "3 Months",
+      planPrice: 599,
+      paymentStatus: "SUCCESS",
+      bookingStatus: "PENDING",
+      paymentDate: "2026-09-10T10:00:00.000Z",
+    };
+    const internshipEnrollment = {
+      _id: "internship-1",
+      status: "ONGOING",
+      timeCycle: 25,
+      createdAt: "2026-09-10T10:00:00.000Z",
+    };
+    const successfulPayments = [
+      {
+        _id: "payment-1",
+        moduleType: PAYMENT_MODULES.JOB,
+        referenceId: "job-1",
+        amount: 1299,
+        paymentStatus: PAYMENT_STATUSES.SUCCESS,
+        razorpayPaymentId: "pay-1",
+      },
+      {
+        _id: "payment-2",
+        moduleType: PAYMENT_MODULES.CAREER_GUIDANCE,
+        referenceId: "career-1",
+        amount: 599,
+        paymentStatus: PAYMENT_STATUSES.SUCCESS,
+        razorpayPaymentId: "pay-2",
+      },
+    ];
+
     Candidate.findById = () => ({
       populate: async () => dummyProfile,
     });
+    CareerGuidance.findOne = (filter) => {
+      assert.strictEqual(String(filter.candidateId), "c1");
+      assert.strictEqual(filter.paymentStatus, "SUCCESS");
+      return { lean: async () => careerGuidance };
+    };
+    InternshipEnrollment.findOne = (filter) => {
+      assert.strictEqual(String(filter.candidateId), "c1");
+      return { lean: async () => internshipEnrollment };
+    };
+    Payment.find = (filter) => {
+      assert.strictEqual(String(filter.userId), "u1");
+      assert.strictEqual(filter.paymentStatus, PAYMENT_STATUSES.SUCCESS);
+      return {
+        sort: () => ({ lean: async () => successfulPayments }),
+      };
+    };
 
     const profile = await candidateManagementService.getStudentFullProfile("c1");
     assert.strictEqual(profile.firstName, "Neha");
     assert.strictEqual(profile.userId.email, "neha@example.com");
-    assert.strictEqual(profile.uniqueId, "HSC1");
+    assert.strictEqual(profile.uniqueId, "HSU1");
+    assert.deepStrictEqual(
+      profile.programEnrollments.map(({ type }) => type),
+      ["CAREER_SUPPORT", "INTERNSHIP_PROGRAM"]
+    );
+    assert.strictEqual(profile.programEnrollments[0].formattedAmountPaid, "₹599");
+    assert.strictEqual(profile.programEnrollments[1].rawStatus, "ONGOING");
+    assert.strictEqual(profile.paidServices.length, 2);
+    assert.strictEqual(profile.paidServices[0].title, "Managed Hiring Application");
+    assert.strictEqual(profile.paidServices[0].formattedAmount, "₹1,299");
   } finally {
-    Candidate.findById = originalFindById;
+    Candidate.findById = originals.candidateFindById;
+    CareerGuidance.findOne = originals.careerGuidanceFindOne;
+    InternshipEnrollment.findOne = originals.internshipEnrollmentFindOne;
+    Payment.find = originals.paymentFind;
   }
 });
 
@@ -685,6 +754,9 @@ test("candidateManagementService.updateStudentProfile updates profile blocks and
   const originalFindById = Candidate.findById;
   const originalUserFindById = User.findById;
   const originalUserFindOne = User.findOne;
+  const originalCareerGuidanceFindOne = CareerGuidance.findOne;
+  const originalInternshipEnrollmentFindOne = InternshipEnrollment.findOne;
+  const originalPaymentFind = Payment.find;
 
   let savedCandidate = false;
   let savedUser = false;
@@ -742,6 +814,9 @@ test("candidateManagementService.updateStudentProfile updates profile blocks and
     };
     User.findById = async () => mockUserDoc;
     User.findOne = async () => null;
+    CareerGuidance.findOne = () => ({ lean: async () => null });
+    InternshipEnrollment.findOne = () => ({ lean: async () => null });
+    Payment.find = () => ({ sort: () => ({ lean: async () => [] }) });
 
     const updated = await candidateManagementService.updateStudentProfile(
       mockCandidateDoc._id,
@@ -788,6 +863,9 @@ test("candidateManagementService.updateStudentProfile updates profile blocks and
     Candidate.findById = originalFindById;
     User.findById = originalUserFindById;
     User.findOne = originalUserFindOne;
+    CareerGuidance.findOne = originalCareerGuidanceFindOne;
+    InternshipEnrollment.findOne = originalInternshipEnrollmentFindOne;
+    Payment.find = originalPaymentFind;
   }
 });
 
@@ -1077,6 +1155,9 @@ test("candidateManagementController.getStudentResume pipes streams and handles s
 test("candidateManagementService.updateStudentProfile handles direct names, invalid flags, and SSRF host variants", async () => {
   const originalFindById = Candidate.findById;
   const originalUserFindById = User.findById;
+  const originalCareerGuidanceFindOne = CareerGuidance.findOne;
+  const originalInternshipEnrollmentFindOne = InternshipEnrollment.findOne;
+  const originalPaymentFind = Payment.find;
 
   const mockCandidateDoc = {
     _id: "507f1f77bcf86cd799439020",
@@ -1110,6 +1191,9 @@ test("candidateManagementService.updateStudentProfile handles direct names, inva
       then: (resolve) => Promise.resolve(mockCandidateDoc).then(resolve),
     });
     User.findById = async () => ({ _id: mockCandidateDoc.userId, email: "old@example.com" });
+    CareerGuidance.findOne = () => ({ lean: async () => null });
+    InternshipEnrollment.findOne = () => ({ lean: async () => null });
+    Payment.find = () => ({ sort: () => ({ lean: async () => [] }) });
 
     const updated = await candidateManagementService.updateStudentProfile(
       mockCandidateDoc._id,
@@ -1144,6 +1228,9 @@ test("candidateManagementService.updateStudentProfile handles direct names, inva
   } finally {
     Candidate.findById = originalFindById;
     User.findById = originalUserFindById;
+    CareerGuidance.findOne = originalCareerGuidanceFindOne;
+    InternshipEnrollment.findOne = originalInternshipEnrollmentFindOne;
+    Payment.find = originalPaymentFind;
   }
 });
 
@@ -1819,6 +1906,9 @@ test("candidateManagementRepository maps totalExp from computedTotalExp and buil
 test("candidateManagementService syncs admin totalExp edits into experience.workingExperience/totalExperience and returns consistent detail profile", async () => {
   const originalFindById = Candidate.findById;
   const originalUserFindById = User.findById;
+  const originalCareerGuidanceFindOne = CareerGuidance.findOne;
+  const originalInternshipEnrollmentFindOne = InternshipEnrollment.findOne;
+  const originalPaymentFind = Payment.find;
 
   const unsetCalls = [];
   const mockCandidateDoc = {
@@ -1864,6 +1954,9 @@ test("candidateManagementService syncs admin totalExp edits into experience.work
       then: (resolve) => Promise.resolve(mockCandidateDoc).then(resolve),
     });
     User.findById = async () => ({ _id: mockCandidateDoc.userId, email: "meera@example.com" });
+    CareerGuidance.findOne = () => ({ lean: async () => null });
+    InternshipEnrollment.findOne = () => ({ lean: async () => null });
+    Payment.find = () => ({ sort: () => ({ lean: async () => [] }) });
 
     const detailBefore = await candidateManagementService.getStudentFullProfile(mockCandidateDoc._id);
     assert.strictEqual(detailBefore.experience.workingExperience, "1-2 yrs");
@@ -1883,6 +1976,9 @@ test("candidateManagementService syncs admin totalExp edits into experience.work
   } finally {
     Candidate.findById = originalFindById;
     User.findById = originalUserFindById;
+    CareerGuidance.findOne = originalCareerGuidanceFindOne;
+    InternshipEnrollment.findOne = originalInternshipEnrollmentFindOne;
+    Payment.find = originalPaymentFind;
   }
 });
 

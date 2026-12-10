@@ -5,6 +5,7 @@ import ApiError from "../../../utils/apiError.util.js";
 import {
   INTERNSHIP_STATUS,
   INTERNSHIP_WORK_MODES,
+  INTERNSHIP_POSTED_BY_TYPES,
 } from "../models/internship.model.js";
 import { INTERNSHIP_REPORT_REASONS } from "../models/internship-report.model.js";
 import { INTERNSHIP_EVENT_TYPES } from "../models/internship-event.model.js";
@@ -17,6 +18,10 @@ import {
   recruiterStatusQuerySchema,
   formatZodValidationIssues,
 } from "../../../helpers/recruiterListingQuery.helper.js";
+import {
+  optionalBooleanSchema,
+  optionalAllableEnumSchema,
+} from "../../../utils/validation.util.js";
 
 /* Input limits */
 const MAX_OPENINGS = 1000;
@@ -320,15 +325,7 @@ const internshipQueryObject = z.object({
     z.coerce.number().min(0).max(MAX_STIPEND).optional(),
   ),
 
-  featured: z.preprocess((value) => {
-    if (typeof value === "string") {
-      const lower = value.trim().toLowerCase();
-      if (lower === "true") return true;
-      if (lower === "false") return false;
-      if (lower === "") return undefined;
-    }
-    return value;
-  }, z.boolean().optional()),
+  featured: optionalBooleanSchema(),
 
   sort: z.preprocess((value) => {
     if (typeof value === "string") {
@@ -382,6 +379,11 @@ const RECRUITER_INTERNSHIP_QUERY_KEYS = new Set([
 ]);
 
 export const publicInternshipQuerySchema = internshipQueryObject
+  .extend({
+    isManaged: optionalBooleanSchema(),
+    postedByType: optionalAllableEnumSchema(Object.values(INTERNSHIP_POSTED_BY_TYPES)),
+    status: optionalAllableEnumSchema(Object.values(INTERNSHIP_STATUS)),
+  })
   .superRefine(validateCursorRules)
   .transform(stripUndefinedQueryEntries);
 

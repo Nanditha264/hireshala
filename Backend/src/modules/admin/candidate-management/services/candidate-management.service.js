@@ -4,13 +4,25 @@ import candidateManagementRepository from "../repositories/candidate-management.
 import getDateRange from "../../../../utils/dateRange.util.js";
 import Candidate from "../../../candidate/models/candidate.model.js";
 import User from "../../../auth/models/user.model.js";
+import CareerGuidance, {
+  PAYMENT_STATUSES as CAREER_GUIDANCE_PAYMENT_STATUSES,
+} from "../../../career-guidance/models/career-guidance.model.js";
+import InternshipEnrollment from "../../enrollment-management/models/internship-enrollment.model.js";
+import Payment, {
+  PAYMENT_MODULES,
+  PAYMENT_STATUSES,
+} from "../../../payment/models/payment.model.js";
 import ApiError from "../../../../utils/apiError.util.js";
+import {
+  MAX_RESUME_BYTES,
+  assertSafeExternalUrl,
+  fetchResumeUpstream,
+} from "../../../../utils/resumeUrl.util.js";
 import cloudinary, { isCloudinaryConfigured } from "../../../../config/cloudinary.config.js";
 import { deleteFromCloudinary } from "../../../../services/upload.service.js";
 import logger from "../../../../config/logger.config.js";
 import env from "../../../../config/env.config.js";
 import paymentRepository from "../../../payment/repositories/payment.repository.js";
-import { PAYMENT_MODULES } from "../../../payment/models/payment.model.js";
 import {
   formatInrCurrency,
   formatPaymentDateDisplay,
@@ -478,6 +490,13 @@ const deleteStudentAccount = async (candidateId) => {
   };
 };
 
+const formatEnrollmentStatus = (status) =>
+  String(status || "")
+    .toLowerCase()
+    .replace(/(^|_)([a-z])/g, (_, separator, letter) =>
+      `${separator ? " " : ""}${letter.toUpperCase()}`
+    );
+
 /* GET FULL CANDIDATE PROFILE */
 const getStudentFullProfile = async (candidateId) => {
   const candidate = await Candidate.findById(candidateId).populate(
@@ -489,6 +508,121 @@ const getStudentFullProfile = async (candidateId) => {
   }
 
   const plain = typeof candidate.toObject === "function" ? candidate.toObject() : { ...candidate };
+  const userId =
+    plain.userId && typeof plain.userId === "object"
+      ? plain.userId._id
+      : plain.userId;
+  const successfulPaymentsQuery = userId
+    ? Payment.find({
+        userId,
+        paymentStatus: PAYMENT_STATUSES.SUCCESS,
+      })
+        .sort({ paymentDate: -1, createdAt: -1 })
+        .lean()
+    : Promise.resolve([]);
+  const [careerGuidance, internshipEnrollment, successfulPayments] =
+    await Promise.all([
+      CareerGuidance.findOne({
+        candidateId: plain._id,
+        paymentStatus: CAREER_GUIDANCE_PAYMENT_STATUSES.SUCCESS,
+      }).lean(),
+      InternshipEnrollment.findOne({ candidateId: plain._id }).lean(),
+      successfulPaymentsQuery,
+    ]);
+
+  const programEnrollments = [];
+  if (careerGuidance) {
+    const rawStatus = careerGuidance.bookingStatus || "ACTIVE";
+    programEnrollments.push({
+      id: String(careerGuidance._id),
+      type: "CAREER_SUPPORT",
+      programName: "Career Support Program",
+      planName:
+        careerGuidance.planName ||
+        careerGuidance.planDuration ||
+        "Career Support",
+      status: rawStatus,
+      statusLabel: formatEnrollmentStatus(rawStatus),
+      rawStatus,
+      enrolledAt: careerGuidance.paymentDate || careerGuidance.createdAt,
+      formattedAmountPaid:
+        careerGuidance.planPrice !== null &&
+        careerGuidance.planPrice !== undefined &&
+        Number.isFinite(Number(careerGuidance.planPrice))
+          ? `₹${Number(careerGuidance.planPrice).toLocaleString("en-IN")}`
+          : null,
+    });
+  }
+
+  if (internshipEnrollment) {
+    const rawStatus = internshipEnrollment.status || "PENDING";
+    programEnrollments.push({
+      id: String(internshipEnrollment._id),
+      type: "INTERNSHIP_PROGRAM",
+      programName: "Internship Program",
+      planName: internshipEnrollment.timeCycle
+        ? `${internshipEnrollment.timeCycle} days`
+        : "Internship Program",
+      status: rawStatus,
+      statusLabel: formatEnrollmentStatus(rawStatus),
+      rawStatus,
+      enrolledAt: internshipEnrollment.createdAt,
+    });
+  }
+
+  plain.programEnrollments = programEnrollments;
+  plain.paidServices = successfulPayments.map((payment) => {
+    const managedHiringPayment = [
+      PAYMENT_MODULES.JOB,
+      PAYMENT_MODULES.INTERNSHIP,
+    ].includes(payment.moduleType);
+    const serviceName = managedHiringPayment
+      ? "Managed Hiring"
+      : {
+          [PAYMENT_MODULES.CAREER_GUIDANCE]: "Career Support",
+          [PAYMENT_MODULES.CORPORATE_LAUNCHPAD]: "Corporate Launchpad",
+          [PAYMENT_MODULES.INTERNSHIP_PROGRAM]: "Internship Program",
+          [PAYMENT_MODULES.RECRUITER_POSTING]: "Recruiter Job Post",
+          [PAYMENT_MODULES.PREMIUM_OPPORTUNITY]: "Premium Opportunities",
+        }[payment.moduleType] || payment.moduleType;
+    const parsedAmount = Number(payment.amount);
+    const amount = Number.isFinite(parsedAmount) ? parsedAmount : 0;
+    const paidAt = payment.paymentDate || payment.createdAt;
+    const paidDate = paidAt ? new Date(paidAt) : null;
+
+    return {
+      id: String(payment._id),
+      kind: "PAYMENT",
+      moduleType: payment.moduleType,
+      referenceId: String(payment.referenceId),
+      title: managedHiringPayment
+        ? "Managed Hiring Application"
+        : serviceName,
+      serviceName,
+      description: managedHiringPayment
+        ? `Paid managed ${payment.moduleType === PAYMENT_MODULES.JOB ? "job" : "internship"} application`
+        : `${serviceName} payment`,
+      amount,
+      formattedAmount: `₹${amount.toLocaleString("en-IN")}`,
+      status: "Paid",
+      statusLabel: "Paid",
+      rawStatus: PAYMENT_STATUSES.SUCCESS,
+      dateLabel:
+        paidDate && !Number.isNaN(paidDate.getTime())
+          ? paidDate.toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })
+          : "",
+      transactionId:
+        payment.transactionId ||
+        payment.razorpayPaymentId ||
+        payment.razorpayOrderId ||
+        "",
+    };
+  });
+
   if (!plain.uniqueId) {
     const rawUserId = plain.userId && typeof plain.userId === "object" ? plain.userId._id : plain.userId;
     const refId = rawUserId || plain._id;
@@ -1115,72 +1249,6 @@ const applyPreferenceUpdates = (candidate, updateData) => {
   }
 };
 
-const MAX_RESUME_BYTES = 10 * 1024 * 1024;
-const MAX_REDIRECT_HOPS = 5;
-
-const isPrivateIpv4 = (host) => {
-  const parts = host.split(".").map(Number);
-  if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) {
-    return false;
-  }
-  const [a, b] = parts;
-  return (
-    a === 0 ||
-    a === 10 ||
-    a === 127 ||
-    (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 168)
-  );
-};
-
-const isPrivateOrLocalHost = (rawHost) => {
-  const host = String(rawHost || "").toLowerCase().replace(/^\[|\]$/g, "");
-  if (!host) return true;
-  if (
-    host === "localhost" ||
-    host.endsWith(".localhost") ||
-    host.endsWith(".local") ||
-    host.endsWith(".internal")
-  ) {
-    return true;
-  }
-  if (isPrivateIpv4(host)) return true;
-  if (host === "::1" || host === "::" || host.startsWith("fe80:") || host.startsWith("fc") || host.startsWith("fd")) {
-    return true;
-  }
-  const mappedV4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(host);
-  if (mappedV4 && isPrivateIpv4(mappedV4[1])) {
-    return true;
-  }
-  const mappedV4Hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(host);
-  if (mappedV4Hex) {
-    const hi = Number.parseInt(mappedV4Hex[1], 16);
-    const lo = Number.parseInt(mappedV4Hex[2], 16);
-    const dotted = `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
-    if (isPrivateIpv4(dotted)) {
-      return true;
-    }
-  }
-  return false;
-};
-
-const assertSafeExternalUrl = (rawUrl, invalidMessage = "Invalid resume URL") => {
-  let parsed;
-  try {
-    parsed = new URL(rawUrl);
-  } catch {
-    throw new ApiError(400, invalidMessage);
-  }
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new ApiError(400, "Resume URL must use http:// or https://");
-  }
-  if (parsed.username || parsed.password || isPrivateOrLocalHost(parsed.hostname)) {
-    throw new ApiError(400, "Resume URL host is not allowed");
-  }
-  return parsed;
-};
-
 const applyResumeUpdate = (candidate, updateData) => {
   const nextResumeUrl = updateData.resumeUrl ?? updateData.resume?.url;
   if (nextResumeUrl !== undefined && String(nextResumeUrl).trim()) {
@@ -1309,38 +1377,6 @@ const normalizeExternalResumeUrl = (rawUrl) => {
   }
 
   return parsed.toString();
-};
-
-const fetchResumeUpstream = async (initialUrl, failureMessage) => {
-  let currentUrl = assertSafeExternalUrl(initialUrl).toString();
-  for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop += 1) {
-    let response;
-    try {
-      response = await fetch(currentUrl, {
-        redirect: "manual",
-        signal: AbortSignal.timeout(15000),
-      });
-    } catch {
-      throw new ApiError(502, failureMessage);
-    }
-
-    if (response.status >= 300 && response.status < 400) {
-      const location = response.headers.get("location");
-      if (!location || hop === MAX_REDIRECT_HOPS) {
-        throw new ApiError(502, failureMessage);
-      }
-      const nextUrl = new URL(location, currentUrl).toString();
-      currentUrl = assertSafeExternalUrl(nextUrl).toString();
-      continue;
-    }
-
-    const contentLength = Number(response.headers.get("content-length"));
-    if (Number.isFinite(contentLength) && contentLength > MAX_RESUME_BYTES) {
-      throw new ApiError(413, "Stored resume file exceeds maximum allowed size");
-    }
-    return response;
-  }
-  throw new ApiError(502, failureMessage);
 };
 
 const getStudentResumeStream = async (candidateId) => {

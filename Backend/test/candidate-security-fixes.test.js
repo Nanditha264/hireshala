@@ -74,6 +74,18 @@ test("CAND-02: configured frontend origin is accepted with credentials and no wi
   assert.notEqual(callbackOrigin, "*");
 });
 
+test("CAND-01: new candidate preferences remain unset until the student saves them", () => {
+  const candidate = new Candidate({
+    userId: "507f1f77bcf86cd799439011",
+    firstName: "New",
+    lastName: "Student",
+  });
+
+  assert.equal(candidate.preferences?.availabilityToJoin, undefined);
+  assert.equal(candidate.preferences?.willingToRelocate, undefined);
+  assert.equal(candidate.preferences?.openToWork, undefined);
+});
+
 test("CAND-02: untrusted origins are not granted credentialed CORS access", () => {
   let callbackResult;
 

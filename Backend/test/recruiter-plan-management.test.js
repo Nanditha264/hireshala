@@ -47,6 +47,24 @@ const {
 );
 
 const {
+  getRecruiterDetailsController,
+} = await import(
+  "../src/modules/admin/recruiter-management/controllers/recruiter-management.controller.js"
+);
+
+const {
+  updateRecruiterStatus,
+} = await import(
+  "../src/modules/admin/recruiter-management/repositories/recruiter-management.repository.js"
+);
+
+const {
+  getRecruiterOverviewService,
+} = await import(
+  "../src/modules/admin/recruiter-management/services/recruiter-overview.service.js"
+);
+
+const {
   getRecruiterPlanDetailsService,
   updateRecruiterPlanService,
 } = await import(
@@ -830,6 +848,238 @@ test("recruiterPaymentService resolves jobs by ObjectId and custom jobId code wi
           }),
         (err) => err?.statusCode === 404 && /Internship opportunity not found/i.test(err.message)
       );
+    }
+  );
+});
+
+/* =========================================================================
+   5. Custom Credit Plan persistence, details/overview API & isolation
+   ========================================================================= */
+
+test("updateRecruiterPlanSchema validates customVisibilityDays, customPlanPrice, autoDowngrade and rejects invalid values", () => {
+  const valid = updateRecruiterPlanSchema.safeParse({
+    planType: "Custom",
+    customFreeLimit: 18,
+    customAppLimitType: "Number",
+    customAppLimitNumber: 150,
+    customVisibilityDays: 45,
+    customPlanPrice: 4999,
+    customValidFrom: "2026-12-01",
+    customValidTo: "2027-06-30",
+    customStatus: "Active",
+    autoDowngrade: false,
+  });
+  assert.equal(valid.success, true);
+  assert.equal(valid.data.customVisibilityDays, 45);
+  assert.equal(valid.data.customPlanPrice, 4999);
+  assert.equal(valid.data.autoDowngrade, false);
+
+  const zeroPriceValid = updateRecruiterPlanSchema.safeParse({
+    planType: "Custom",
+    customFreeLimit: 10,
+    customAppLimitType: "Number",
+    customAppLimitNumber: 100,
+    customVisibilityDays: 30,
+    customPlanPrice: 0,
+    customValidFrom: "2026-12-01",
+    customValidTo: "2027-01-31",
+  });
+  assert.equal(zeroPriceValid.success, true);
+
+  assert.equal(
+    updateRecruiterPlanSchema.safeParse({
+      planType: "Custom",
+      customFreeLimit: 10,
+      customAppLimitType: "Number",
+      customAppLimitNumber: 100,
+      customVisibilityDays: 0,
+      customValidFrom: "2026-12-01",
+      customValidTo: "2027-01-31",
+    }).success,
+    false
+  );
+
+  assert.equal(
+    updateRecruiterPlanSchema.safeParse({
+      planType: "Custom",
+      customFreeLimit: 10,
+      customAppLimitType: "Number",
+      customAppLimitNumber: 100,
+      customPlanPrice: -50,
+      customValidFrom: "2026-12-01",
+      customValidTo: "2027-01-31",
+    }).success,
+    false
+  );
+});
+
+test("Custom Credit Plan save persists only to targeted recruiter, survives details/overview refetch, preserves on status update, and supports switching back to Default", async () => {
+  const recAId = oid();
+  const recBId = oid();
+
+  const db = new Map([
+    [
+      String(recAId),
+      {
+        _id: recAId,
+        firstName: "Aarav",
+        lastName: "Sharma",
+        companyName: "Acme Corp",
+        accountStatus: "approved",
+        createdAt: new Date("2026-10-01"),
+        deletedOpportunities: [],
+        userId: { email: "aarav@acme.com", phone: "9999999999", lastLogin: null },
+        companyId: null,
+        planConfig: { planType: "Default" },
+      },
+    ],
+    [
+      String(recBId),
+      {
+        _id: recBId,
+        firstName: "Neha",
+        lastName: "Patel",
+        companyName: "Beta Tech",
+        accountStatus: "approved",
+        createdAt: new Date("2026-10-01"),
+        deletedOpportunities: [],
+        userId: { email: "neha@beta.com", phone: "8888888888", lastLogin: null },
+        companyId: null,
+        planConfig: { planType: "Default" },
+      },
+    ],
+  ]);
+
+  const applyDotSet = (doc, setObj) => {
+    for (const [pathKey, val] of Object.entries(setObj || {})) {
+      const parts = pathKey.split(".");
+      let cursor = doc;
+      for (let i = 0; i < parts.length - 1; i += 1) {
+        if (!cursor[parts[i]] || typeof cursor[parts[i]] !== "object") {
+          cursor[parts[i]] = {};
+        }
+        cursor = cursor[parts[i]];
+      }
+      cursor[parts[parts.length - 1]] = val;
+    }
+  };
+
+  const CompanyModel = (await import("../src/modules/company/models/company.model.js")).default;
+
+  await withStubs(
+    [
+      [
+        Recruiter,
+        "findById",
+        (id) => chainableLean(db.get(String(id)) || null),
+      ],
+      [
+        Recruiter,
+        "findByIdAndUpdate",
+        (id, update) => {
+          const doc = db.get(String(id));
+          if (!doc) return chainableLean(null);
+          applyDotSet(doc, update.$set);
+          return chainableLean(doc);
+        },
+      ],
+      [
+        PricingModel,
+        "findOne",
+        () => chainableLean({ jobPostsPerMonth: 5, applicationsPerJob: 50, postLiveDuration: 30, price: 0 }),
+      ],
+      [Job, "aggregate", async () => []],
+      [Internship, "aggregate", async () => []],
+      [CompanyModel, "findById", () => chainableLean(null)],
+      [CompanyModel, "findOne", () => chainableLean(null)],
+      [Job, "find", () => chainableLean([])],
+      [Internship, "find", () => chainableLean([])],
+      [Application, "countDocuments", async () => 0],
+      [Application, "find", () => chainableLean([])],
+      [Candidate, "find", () => chainableLean([])],
+      [RecruiterAccessAction, "aggregate", async () => []],
+    ],
+    async () => {
+      // 1. Save Custom Credit Plan for Recruiter A
+      const saveRes = mockRes();
+      await updateRecruiterPlanController(
+        {
+          params: { recruiterId: String(recAId) },
+          body: {
+            planType: "Custom",
+            customFreeLimit: 25,
+            customAppLimitType: "Number",
+            customAppLimitNumber: 250,
+            customVisibilityDays: 60,
+            customPlanPrice: 5999,
+            customValidFrom: "2026-12-01",
+            customValidTo: "2027-06-30",
+            customStatus: "Active",
+            autoDowngrade: false,
+          },
+        },
+        saveRes
+      );
+
+      assert.equal(saveRes.statusCode, 200);
+      assert.equal(saveRes.body.data.planType, "Custom");
+      assert.equal(saveRes.body.data.customFreeLimit, 25);
+      assert.equal(saveRes.body.data.customAppLimitNumber, 250);
+      assert.equal(saveRes.body.data.customVisibilityDays, 60);
+      assert.equal(saveRes.body.data.customPlanPrice, 5999);
+      assert.equal(saveRes.body.data.customValidFrom, "2026-12-01");
+      assert.equal(saveRes.body.data.customValidTo, "2027-06-30");
+      assert.equal(saveRes.body.data.autoDowngrade, false);
+      assert.equal(saveRes.body.data.hasCustomPlan, true);
+
+      // 2. Recruiter B remains unaffected on Default Free Plan
+      const recBPlan = mockRes();
+      await getRecruiterPlanDetailsController(
+        { params: { recruiterId: String(recBId) } },
+        recBPlan
+      );
+      assert.equal(recBPlan.body.data.planType, "Default");
+      assert.equal(recBPlan.body.data.hasCustomPlan, false);
+
+      // 3. Unrelated recruiter profile/status update preserves Custom Credit Plan
+      await updateRecruiterStatus(String(recAId), "under_review");
+      assert.equal(db.get(String(recAId)).planConfig.planType, "Custom");
+      assert.equal(db.get(String(recAId)).planConfig.customFreeLimit, 25);
+
+      // 4. Recruiter account details API returns persisted Custom Credit Plan
+      const detailsRes = mockRes();
+      await getRecruiterDetailsController(
+        { params: { recruiterId: String(recAId) } },
+        detailsRes
+      );
+      assert.equal(detailsRes.statusCode, 200);
+      assert.equal(detailsRes.body.data.planConfig.planType, "Custom");
+      assert.equal(detailsRes.body.data.plan.planType, "Custom");
+      assert.equal(detailsRes.body.data.plan.customFreeLimit, 25);
+      assert.equal(detailsRes.body.data.plan.customVisibilityDays, 60);
+      assert.equal(detailsRes.body.data.plan.customPlanPrice, 5999);
+
+      // 5. Recruiter overview API returns persisted Custom Credit Plan
+      const overview = await getRecruiterOverviewService(String(recAId));
+      assert.equal(overview.plan.planType, "Custom");
+      assert.equal(overview.plan.customFreeLimit, 25);
+      assert.equal(overview.plan.customAppLimitNumber, 250);
+      assert.equal(overview.plan.customVisibilityDays, 60);
+      assert.equal(overview.plan.customPlanPrice, 5999);
+      assert.equal(overview.plan.autoDowngrade, false);
+
+      // 6. Switching back to Free Plan ("Default") persists cleanly
+      const freeRes = mockRes();
+      await updateRecruiterPlanController(
+        {
+          params: { recruiterId: String(recAId) },
+          body: { planType: "Default", autoDowngrade: true },
+        },
+        freeRes
+      );
+      assert.equal(freeRes.statusCode, 200);
+      assert.equal(freeRes.body.data.planType, "Default");
+      assert.equal(freeRes.body.data.autoDowngrade, true);
     }
   );
 });

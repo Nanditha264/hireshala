@@ -1,11 +1,20 @@
 import mongoose from "mongoose";
 import { z } from "zod";
 import ApiError from "../../../utils/apiError.util.js";
-import { JOB_WORK_MODES, JOB_STATUS , EMPLOYMENT_TYPES } from "../models/job.model.js";
+import {
+  JOB_WORK_MODES,
+  JOB_STATUS,
+  EMPLOYMENT_TYPES,
+  JOB_POSTED_BY_TYPES,
+} from "../models/job.model.js";
 import {
   recruiterStatusQuerySchema,
   formatZodValidationIssues,
 } from "../../../helpers/recruiterListingQuery.helper.js";
+import {
+  optionalBooleanSchema,
+  optionalAllableEnumSchema,
+} from "../../../utils/validation.util.js";
 
 
 /* -------------------------------------------------------------------------- */
@@ -131,6 +140,11 @@ const RECRUITER_JOB_QUERY_KEYS = new Set([
 ]);
 
 export const publicJobQuerySchema = buildJobQueryBaseObject(50)
+  .extend({
+    status: optionalAllableEnumSchema(Object.values(JOB_STATUS)),
+    isManaged: optionalBooleanSchema(),
+    postedByType: optionalAllableEnumSchema(Object.values(JOB_POSTED_BY_TYPES)),
+  })
   .refine(
     (query) => query.minSalary === undefined || query.maxSalary === undefined || query.minSalary <= query.maxSalary,
     { message: "Minimum salary cannot exceed maximum salary", path: ["minSalary"] },
