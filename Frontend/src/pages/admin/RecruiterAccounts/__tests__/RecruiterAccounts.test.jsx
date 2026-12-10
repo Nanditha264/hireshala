@@ -9,6 +9,7 @@ import {
   updateAdminRecruiterStatus,
   updateAdminRecruiterAccess,
 } from '../../../../services/admin/admin-recruiters';
+import { updateAdminRecruiterPlan } from '../../../../services/admin/admin-recruiter-plans';
 
 vi.mock('react-hot-toast', () => ({
   default: { success: vi.fn(), error: vi.fn() },
@@ -20,6 +21,10 @@ vi.mock('../../../../services/admin/admin-recruiters', () => ({
   getAdminRecruiterOverview: vi.fn(),
   updateAdminRecruiterStatus: vi.fn(),
   updateAdminRecruiterAccess: vi.fn(),
+}));
+
+vi.mock('../../../../services/admin/admin-recruiter-plans', () => ({
+  updateAdminRecruiterPlan: vi.fn(),
 }));
 
 vi.mock('../Components/StatsOverview', () => ({
@@ -66,12 +71,14 @@ vi.mock('../Components/RecruiterTable', () => ({
 }));
 
 vi.mock('../Components/RecruiterAccountDetails', () => ({
-  default: ({ recruiter, onUpdateStatus, onAccessAction, onDelete, onBack }) => (
+  default: ({ recruiter, onUpdateStatus, onAccessAction, onUpdatePlan, onDelete, onBack }) => (
     <div>
       <span data-testid="detail-status">{recruiter.status}</span>
       <span data-testid="detail-industry">{recruiter.industry}</span>
       <span data-testid="detail-posts">{recruiter.stats?.totalPosts}</span>
       <span data-testid="detail-failed">{String(Boolean(recruiter.overviewFailed))}</span>
+      <span data-testid="detail-plan-type">{recruiter.plan?.planType || 'Default'}</span>
+      <span data-testid="detail-plan-limit">{String(recruiter.plan?.customFreeLimit ?? '')}</span>
       <button onClick={() => onUpdateStatus(recruiter.id, 'Verified', 'Not blocked')}>verify</button>
       <button onClick={() => onUpdateStatus(recruiter.id, 'Rejected', undefined, 'Docs unclear')}>reject</button>
       <button onClick={() => onUpdateStatus(recruiter.id, 'Blacklist')}>unsupported</button>
@@ -79,6 +86,25 @@ vi.mock('../Components/RecruiterAccountDetails', () => ({
       <button onClick={() => onAccessAction(recruiter.id, 'unblock')}>unblock</button>
       <button onClick={() => onAccessAction(recruiter.id, 'blacklist', 'Fraud')}>blacklist</button>
       <button onClick={() => onAccessAction(recruiter.id, 'unblacklist')}>unblacklist</button>
+      <button
+        onClick={() =>
+          onUpdatePlan(recruiter.id, {
+            planType: 'Custom',
+            customFreeLimit: 25,
+            customAppLimitType: 'Number',
+            customAppLimitNumber: 200,
+            customVisibilityDays: 45,
+            customPlanPrice: 4999,
+            customValidFrom: '2026-12-01',
+            customValidTo: '2027-06-30',
+          })
+        }
+      >
+        save-custom-plan
+      </button>
+      <button onClick={() => onUpdatePlan(recruiter.id, { planType: 'Default' })}>
+        switch-free-plan
+      </button>
       <button onClick={() => onDelete(recruiter.id, 'Left')}>delete</button>
       <span data-testid="detail-access">{recruiter.accessState}</span>
       <span data-testid="detail-blocked">{String(recruiter.accessBlocked)}</span>
@@ -115,6 +141,7 @@ describe('RecruiterAccounts page', () => {
     getAdminRecruiterById.mockResolvedValue({ success: false });
     getAdminRecruiterOverview.mockResolvedValue({ success: false });
     updateAdminRecruiterAccess.mockResolvedValue({ success: false });
+    updateAdminRecruiterPlan.mockResolvedValue({ success: false });
   });
 
   it('loads recruiters from the API', async () => {
@@ -419,6 +446,87 @@ describe('RecruiterAccounts page', () => {
       fireEvent.click(screen.getByText('login:Never'));
       expect(screen.getByText('Never Nia - Pending Verification')).toBeTruthy();
       expect(screen.queryByText('Today Tina - Pending Verification')).toBeNull();
+    });
+  });
+
+  describe('custom credit plan persistence', () => {
+    it('persists Custom Credit Plan for the targeted recruiter only and preserves it across reopen', async () => {
+      const savedPlan = {
+        planType: 'Custom',
+        customFreeLimit: 25,
+        customAppLimitType: 'Number',
+        customAppLimitNumber: 200,
+        customVisibilityDays: 45,
+        customPlanPrice: 4999,
+        customValidFrom: '2026-12-01',
+        customValidTo: '2027-06-30',
+        hasCustomPlan: true,
+      };
+      getAdminRecruiters.mockResolvedValue(
+        listResponse([
+          row({ id: 'rec1', recruiterName: 'Asha Rao' }),
+          row({ id: 'rec2', recruiterName: 'Ben Roy' }),
+        ])
+      );
+      updateAdminRecruiterPlan.mockResolvedValue({
+        success: true,
+        data: { data: savedPlan },
+      });
+      getAdminRecruiterOverview.mockImplementation((id) =>
+        Promise.resolve({
+          success: true,
+          data: {
+            data: {
+              profile: {},
+              company: {},
+              stats: { totalPosts: 1 },
+              hiredCandidates: [],
+              plan: id === 'rec1' ? savedPlan : { planType: 'Default', hasCustomPlan: false },
+            },
+          },
+        })
+      );
+
+      render(<RecruiterAccounts />);
+      await openFirstRecruiter();
+
+      fireEvent.click(screen.getByText('save-custom-plan'));
+
+      await waitFor(() => expect(screen.getByTestId('detail-plan-type').textContent).toBe('Custom'));
+      expect(screen.getByTestId('detail-plan-limit').textContent).toBe('25');
+      expect(updateAdminRecruiterPlan).toHaveBeenCalledWith(
+        'rec1',
+        expect.objectContaining({ planType: 'Custom', customFreeLimit: 25 })
+      );
+      expect(toast.success).toHaveBeenCalledWith('Custom Credit Plan saved');
+
+      // Navigate back to list and open Recruiter 2 -> still Default
+      fireEvent.click(screen.getByText('back'));
+      fireEvent.click(await screen.findByText('Ben Roy - Pending Verification'));
+      await waitFor(() => expect(screen.getByTestId('detail-plan-type').textContent).toBe('Default'));
+
+      // Reopen Recruiter 1 -> Custom Credit Plan loads from overview/details API
+      fireEvent.click(screen.getByText('back'));
+      await openFirstRecruiter();
+      await waitFor(() => expect(screen.getByTestId('detail-plan-type').textContent).toBe('Custom'));
+      expect(screen.getByTestId('detail-plan-limit').textContent).toBe('25');
+    });
+
+    it('shows error toast and does not update plan when backend save fails', async () => {
+      getAdminRecruiters.mockResolvedValue(listResponse([row()]));
+      updateAdminRecruiterPlan.mockResolvedValue({
+        success: false,
+        message: 'Validation Error',
+        fieldErrors: [{ field: 'customValidTo', message: 'Expiry must be after start date' }],
+      });
+
+      render(<RecruiterAccounts />);
+      await openFirstRecruiter();
+
+      fireEvent.click(screen.getByText('save-custom-plan'));
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Expiry must be after start date'));
+      expect(screen.getByTestId('detail-plan-type').textContent).toBe('Default');
     });
   });
 });

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { HelpCircle } from "lucide-react";
 import useProgramPricing from "../../../../hooks/useProgramPricing";
 import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
+import { readLaunchpadPricing } from "./utils/launchpadPricing";
 
 /* Modal components matching exact preview screenshots */
 import CorporateHelpModal from "./components/CorporateHelpModal";
@@ -21,10 +22,12 @@ export default function CorporateLaunchpad() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [regOpen, setRegOpen] = useState(false);
   const [disabledModalOpen, setDisabledModalOpen] = useState(false);
+  const [disabledMessage, setDisabledMessage] = useState("");
   // True once the student has registered; the register buttons are hidden then.
   const [isRegistered, setIsRegistered] = useState(false);
 
   const isAvailable = corporateLaunchpad ? corporateLaunchpad.isActive !== false : true;
+  const isPricingConfigured = readLaunchpadPricing(corporateLaunchpad).isConfigured;
 
   const handleOpenHelp = () => setHelpOpen(true);
   const handleCloseHelp = () => setHelpOpen(false);
@@ -32,6 +35,17 @@ export default function CorporateLaunchpad() {
   const handleOpenReg = () => {
     if (isRegistered) return;
     if (!isAvailable) {
+      setDisabledMessage(
+        corporateLaunchpad?.disabledDescription ||
+          "Corporate Launchpad registrations are currently paused for this cohort."
+      );
+      setDisabledModalOpen(true);
+      return;
+    }
+    if (!isPricingConfigured) {
+      setDisabledMessage(
+        "Corporate Launchpad pricing is not available right now. Please try again later or contact the admissions team."
+      );
       setDisabledModalOpen(true);
       return;
     }
@@ -122,6 +136,7 @@ export default function CorporateLaunchpad() {
         onClose={() => setDisabledModalOpen(false)}
         programName={corporateLaunchpad?.name || "Corporate Launchpad"}
         message={
+          disabledMessage ||
           corporateLaunchpad?.disabledDescription ||
           "Corporate Launchpad registrations are currently paused for this cohort."
         }

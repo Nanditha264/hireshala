@@ -1,21 +1,24 @@
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
+import { formatRupees, readLaunchpadPricing } from "../utils/launchpadPricing";
 
 export default function CorporateFaqSection({ programData }) {
-  const totalAmount = programData?.price ?? 120000;
-  const registrationCharge = programData?.registrationCharge ?? 1000;
-  const remainingFee = Math.max(0, totalAmount - registrationCharge);
+  const pricing = readLaunchpadPricing(programData);
+  const { isConfigured, programFee, registrationCharge, amount, remainingFee } = pricing;
   const deploymentCommitment = programData?.deploymentCommitment ?? 60;
 
-  const formattedTotal = `₹${Number(totalAmount).toLocaleString("en-IN")}`;
-  const formattedReg = `₹${Number(registrationCharge).toLocaleString("en-IN")}`;
-  const formattedRemaining = `₹${Number(remainingFee).toLocaleString("en-IN")}`;
+  const formattedTotal = isConfigured ? formatRupees(programFee) : null;
+  const formattedReg = isConfigured ? formatRupees(registrationCharge) : null;
+  const formattedAmount = isConfigured ? formatRupees(amount) : null;
+  const formattedRemaining = isConfigured ? formatRupees(remainingFee) : null;
 
   const faqs = [
     {
       id: 1,
       q: "What do I pay first?",
-      a: `You pay ${formattedReg} at registration. This amount is adjusted against the total program fee of ${formattedTotal}, leaving ${formattedRemaining}. Confirm the written payment schedule before paying the remaining amount.`,
+      a: isConfigured
+        ? `You pay ${formattedAmount} at registration. ${registrationCharge > 0 ? `This amount is adjusted against the total program fee of ${formattedTotal}, leaving ${formattedRemaining}.` : `This covers the full ${formattedTotal} program fee.`} Confirm the written payment schedule before paying any remaining amount.`
+        : "The registration amount and total program fee are being updated by the admissions team. Confirm the written payment schedule before paying.",
     },
     {
       id: 2,
@@ -29,8 +32,12 @@ export default function CorporateFaqSection({ programData }) {
     },
     {
       id: 4,
-      q: `Is the ${formattedReg} registration fee extra?`,
-      a: `No, the ${formattedReg} registration fee is part of the total program fee, not an extra charge. It is deducted from the ${formattedTotal} total fee, leaving ${formattedRemaining}.`,
+      q: formattedReg ? `Is the ${formattedReg} registration fee extra?` : "Is the registration fee extra?",
+      a: isConfigured
+        ? registrationCharge > 0
+          ? `No, the ${formattedReg} registration fee is part of the total program fee, not an extra charge. It is deducted from the ${formattedTotal} total fee, leaving ${formattedRemaining}.`
+          : `No, there is no separate registration charge. The full ${formattedTotal} program fee is payable at registration.`
+        : "No, the registration fee is part of the total program fee, not an extra charge. The exact breakdown is being updated by the admissions team.",
     },
     {
       id: 5,

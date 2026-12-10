@@ -1,7 +1,9 @@
 import { ArrowRight } from "lucide-react";
+import { readLaunchpadPricing } from "../utils/launchpadPricing";
 
 export default function CorporateCtaBar({ onRegister, onTalk, programData, isRegistered = false }) {
   const isAvailable = programData ? programData.isActive !== false : true;
+  const canRegister = isAvailable && readLaunchpadPricing(programData).isConfigured;
 
   return (
     <div className="w-full">
@@ -22,7 +24,7 @@ export default function CorporateCtaBar({ onRegister, onTalk, programData, isReg
               onClick={onRegister}
               className="h-10 sm:h-11 inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-[#0F2D6B] font-bold text-xs sm:text-sm px-5 sm:px-6 rounded-xl shadow-xs transition-all active:scale-98 cursor-pointer select-none whitespace-nowrap"
             >
-              <span>{isAvailable ? "Register Now" : "View Notice"}</span>
+              <span>{canRegister ? "Register Now" : "View Notice"}</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
             </button>
           )}

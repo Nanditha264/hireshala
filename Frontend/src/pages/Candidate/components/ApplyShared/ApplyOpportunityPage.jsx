@@ -13,21 +13,6 @@ import ConfirmManagedHiringModal from "../../../../components/Common_ui/Modal/Co
 
 const isMongoId = (id) => Boolean(id && /^[0-9a-fA-F]{24}$/.test(String(id)));
 
-const saveAppliedIdToLocalStorage = (targetId) => {
-  if (!targetId) return;
-  try {
-    const stored = localStorage.getItem("Hireshala_applied_ids");
-    const ids = stored ? JSON.parse(stored) : [];
-    const targetIdStr = String(targetId);
-    if (!ids.includes(targetIdStr)) {
-      ids.push(targetIdStr);
-      localStorage.setItem("Hireshala_applied_ids", JSON.stringify(ids));
-    }
-  } catch {
-    // Ignore localStorage access errors (e.g. disabled storage or private browsing mode)
-  }
-};
-
 const processResumeUpload = async (resume) => {
   const rawUrl = typeof resume === "string" ? resume : (resume?.url || resume?.secureUrl || "");
   const validation = sanitizeAndValidateUrl(rawUrl);
@@ -65,31 +50,15 @@ const ApplyOpportunityPage = ({
   infoCard,
   data,
   type = "Internship",
+  isManaged = false,
   cancelPath,
+  returnPath,
   continuePath,
   continueButtonText,
 }) => {
   const navigate = useNavigate();
 
-  const [resume, setResume] = useState(() => {
-    try {
-      const savedUrl = localStorage.getItem("candidateResumeUrl");
-      if (savedUrl) {
-        const validation = sanitizeAndValidateUrl(savedUrl);
-        if (validation.isValid) {
-          return {
-            url: validation.formatted,
-            name: "Resume Link",
-            isExisting: true,
-          };
-        }
-        localStorage.removeItem("candidateResumeUrl");
-      }
-    } catch (e) {
-      console.debug("Failed to load cached resume URL:", e);
-    }
-    return null;
-  });
+  const [resume, setResume] = useState(null);
   const [confirmInfo, setConfirmInfo] = useState(false);
   const [shareProfile, setShareProfile] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -105,29 +74,14 @@ const ApplyOpportunityPage = ({
         if (typeof pct === "number") {
           setProfileProgress(pct);
         }
-        const savedUrl = localStorage.getItem("candidateResumeUrl");
-        const savedValidation = sanitizeAndValidateUrl(savedUrl);
-        if (savedValidation.isValid) {
+        const existingUrl = typeof p?.resume === "string" ? p.resume : (p?.resume?.url || p?.resume?.secureUrl || "");
+        const existingValidation = sanitizeAndValidateUrl(existingUrl);
+        if (existingValidation.isValid) {
           setResume({
-            url: savedValidation.formatted,
+            url: existingValidation.formatted,
             name: "Resume Link",
             isExisting: true,
           });
-        } else {
-          const existingUrl = typeof p?.resume === "string" ? p.resume : (p?.resume?.url || p?.resume?.secureUrl || "");
-          const existingValidation = sanitizeAndValidateUrl(existingUrl);
-          if (existingValidation.isValid) {
-            setResume({
-              url: existingValidation.formatted,
-              name: "Resume Link",
-              isExisting: true,
-            });
-            try {
-              localStorage.setItem("candidateResumeUrl", existingValidation.formatted);
-            } catch (e) {
-      console.debug("Failed to load cached resume URL:", e);
-    }
-          }
         }
       }
     });
@@ -194,7 +148,6 @@ const isManagedHiring =
         }
       }
 
-      saveAppliedIdToLocalStorage(targetId);
       setIsSubmitted(true);
     } catch (err) {
       console.error("Application error:", err);
@@ -219,12 +172,26 @@ const isManagedHiring =
     await executeApplicationSubmission();
   };
 
+  const isJob = String(type || "").toLowerCase() === "job";
+  const defaultReturnPath =
+    isManaged || isManagedHiring
+      ? "/student/premium-opportunities"
+      : isJob
+        ? "/student/opportunities/job"
+        : "/student/opportunities/internship";
+
   const handleCancel = () => {
     setResume(null);
     setConfirmInfo(false);
     setShareProfile(false);
     setErrorMessage(null);
-    navigate(cancelPath);
+
+    if (typeof window !== "undefined" && window.history?.state?.idx > 0) {
+      navigate(-1);
+      return;
+    }
+
+    navigate(cancelPath || returnPath || defaultReturnPath);
   };
 
   const formattedDate = new Date().toLocaleDateString("en-US", {
@@ -254,7 +221,7 @@ const isManagedHiring =
             </div>
             <button
               type="button"
-              onClick={() => navigate("/student/dashboard")}
+              onClick={() => navigate("/personal-info")}
               className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl transition whitespace-nowrap cursor-pointer shrink-0"
             >
               Complete Profile Now

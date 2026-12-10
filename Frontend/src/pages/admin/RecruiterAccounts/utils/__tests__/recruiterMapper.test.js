@@ -4,6 +4,7 @@ import {
   mapBackendRecruiters,
   mergeRecruiterDetails,
   mergeRecruiterOverview,
+  mergeRecruiterPlan,
   toBackendRecruiterStatus,
   toUiAccessFields,
   toUiRecruiterStatus,
@@ -232,6 +233,25 @@ describe('mergeRecruiterOverview', () => {
     const base = mapBackendRecruiter(row());
 
     expect(mergeRecruiterOverview(base, null)).toBe(base);
+  });
+
+  it('merges persisted plan from details, overview, and mergeRecruiterPlan', () => {
+    const base = mapBackendRecruiter(row());
+    const plan = {
+      planType: 'Custom',
+      customFreeLimit: 20,
+      customAppLimitNumber: 150,
+      customVisibilityDays: 45,
+      customPlanPrice: 3999,
+      customValidFrom: '2026-12-01',
+      customValidTo: '2027-06-30',
+      hasCustomPlan: true,
+    };
+
+    expect(mergeRecruiterDetails(base, { plan }).plan).toEqual(plan);
+    expect(mergeRecruiterOverview(base, { profile: {}, company: {}, plan }).plan).toEqual(plan);
+    expect(mergeRecruiterPlan(base, plan).plan).toEqual(plan);
+    expect(mergeRecruiterPlan(base, null)).toBe(base);
   });
 });
 

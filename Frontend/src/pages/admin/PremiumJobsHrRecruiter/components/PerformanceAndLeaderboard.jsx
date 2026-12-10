@@ -132,14 +132,31 @@ const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
         ? paidActivity.filter((a) => String(a.interviewStatus || "").toLowerCase() === "pending").length
         : 0;
 
-      // Category breakdown from real postings across hrAccounts
+      // Category breakdown from real postings across hrAccounts filtered by period
       let internshipsCount = 0;
       let fresherCount = 0;
       let experiencedCount = 0;
 
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const startOfYear = new Date(now.getFullYear(), 0, 1);
+
+      const matchesSelectedPeriod = (jobItem) => {
+        if (pLower === "all time") return true;
+        const rawDate = jobItem?.createdAt || jobItem?.postedDate || jobItem?.datePosted;
+        if (!rawDate) return true;
+        const posted = new Date(rawDate);
+        if (Number.isNaN(posted.getTime())) return true;
+        if (pLower === "today") return posted >= startOfToday;
+        if (pLower === "this month") return posted >= startOfMonth;
+        if (pLower === "this year") return posted >= startOfYear;
+        return true;
+      };
+
       hrAccounts.forEach((hr) => {
         const jobs = Array.isArray(hr.postedJobs) ? hr.postedJobs : [];
-        jobs.forEach((j) => {
+        jobs.filter(matchesSelectedPeriod).forEach((j) => {
           const cat = String(j.category || j.title || "").toLowerCase();
           if (cat.includes("intern")) internshipsCount++;
           else if (cat.includes("fresh")) fresherCount++;

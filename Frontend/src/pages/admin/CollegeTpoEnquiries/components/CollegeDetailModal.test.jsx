@@ -85,19 +85,35 @@ test("resets when a different enquiry is passed", () => {
   expect(screen.getAllByText("IIT").length).toBeGreaterThan(0);
 });
 
-test("save calls onUpdateStatus, then closes after the delay", () => {
+test("save calls onUpdateStatus, then closes after successful save", async () => {
   vi.useFakeTimers();
   const { props } = setup();
-  fireEvent.click(screen.getByRole("button", { name: /save/i }));
+
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /save/i }));
+    await Promise.resolve();
+  });
+
   expect(props.onUpdateStatus).toHaveBeenCalledWith(7, "New", "");
+  expect(screen.getByText("Saved successfully!")).toBeInTheDocument();
   act(() => vi.advanceTimersByTime(600));
   expect(props.onClose).toHaveBeenCalled();
 });
 
-test("save still closes when onUpdateStatus is missing", () => {
-  vi.useFakeTimers();
+test("shows an error and stays open when saving fails", async () => {
+  const onUpdateStatus = vi.fn().mockRejectedValue(new Error("Database unavailable"));
+  const { props } = setup({ onUpdateStatus });
+
+  fireEvent.click(screen.getByRole("button", { name: /save/i }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Database unavailable");
+  expect(props.onClose).not.toHaveBeenCalled();
+});
+
+test("does not close when onUpdateStatus is missing", async () => {
   const { props } = setup({ onUpdateStatus: undefined });
   fireEvent.click(screen.getByRole("button", { name: /save/i }));
-  act(() => vi.advanceTimersByTime(600));
-  expect(props.onClose).toHaveBeenCalled();
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Status updates are unavailable");
+  expect(props.onClose).not.toHaveBeenCalled();
 });

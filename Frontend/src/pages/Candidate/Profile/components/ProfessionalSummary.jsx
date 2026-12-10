@@ -15,23 +15,49 @@ const formatDate = (dateStr) => {
 const ProfessionalSummary = ({ profileData }) => {
   const expObj = profileData?.experience || {};
 
-  const internships = (expObj.internshipExperiences || expObj.internships || []).map((item) => ({
+  const workingExperience =
+    expObj.workingExperience ||
+    expObj.totalExperience ||
+    expObj.experienceLevel ||
+    expObj.experience ||
+    profileData?.workingExperience ||
+    profileData?.totalExperience ||
+    "";
+
+  const rawInternships =
+    expObj.internshipExperiences ||
+    expObj.internships ||
+    profileData?.internshipExperiences ||
+    [];
+
+  const rawFullTimes =
+    expObj.fullTimeExperiences ||
+    expObj.experiences ||
+    profileData?.fullTimeExperiences ||
+    [];
+
+  const internships = rawInternships.map((item) => ({
     ...item,
     typeLabel: "Internship",
   }));
 
-  const fullTimes = (expObj.fullTimeExperiences || expObj.experiences || []).map((item) => ({
+  const fullTimes = rawFullTimes.map((item) => ({
     ...item,
     typeLabel: "Full Time",
   }));
 
   const allExperiences = [...internships, ...fullTimes];
 
+  const isFresherWorkingExp =
+    !workingExperience ||
+    ["fresher", "college student"].includes(String(workingExperience).trim().toLowerCase());
+
   const hasExperience =
     expObj.hasInternshipExperience ||
     expObj.hasFullTimeExperience ||
     expObj.hasExperience ||
-    allExperiences.length > 0;
+    allExperiences.length > 0 ||
+    !isFresherWorkingExp;
 
   return (
     <CandidateProfileSection
@@ -41,6 +67,17 @@ const ProfessionalSummary = ({ profileData }) => {
     >
       {/* Body */}
       <div className="px-3 sm:px-6 py-3.5 sm:py-4">
+        {workingExperience && (
+          <div className="mb-3.5 sm:mb-4 flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5">
+            <span className="text-[12px] sm:text-[13px] font-medium text-[#64748B]">
+              Total / Working Experience
+            </span>
+            <span className="inline-flex items-center rounded-full bg-[#EEF4FF] px-3 py-0.5 text-[12px] sm:text-[13px] font-semibold text-[#1E40AF]">
+              {workingExperience}
+            </span>
+          </div>
+        )}
+
         {allExperiences.length > 0 ? (
           allExperiences.map((job, index) => {
             const isLast = index === allExperiences.length - 1;

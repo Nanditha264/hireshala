@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Trash2, Edit2 } from "lucide-react";
 import DobPicker from "./DobPicker";
 /**
@@ -12,6 +12,7 @@ const BaseExperienceForm = ({
   idPrefix = "exp",
   updateButtonText,
   addButtonText,
+  commitPendingRef,
 }) => {
   const [formData, setFormData] = useState({
     company: "",
@@ -95,18 +96,16 @@ const today = new Date().toISOString().split("T")[0];
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleAddExperience = () => {
-    if (!validate()) return;
-
+  const buildNextItems = () => {
     if (editingIndex !== null) {
       const updated = [...items];
       updated[editingIndex] = formData;
-      setItems(updated);
-      setEditingIndex(null);
-    } else {
-      setItems([...items, formData]);
+      return updated;
     }
+    return [...items, formData];
+  };
 
+  const resetDraft = () => {
     setFormData({
       company: "",
       role: "",
@@ -114,9 +113,41 @@ const today = new Date().toISOString().split("T")[0];
       lastWorkingDate: "",
       currentlyWorking: false,
     });
-
+    setEditingIndex(null);
     setErrors({});
   };
+
+  const handleAddExperience = () => {
+    if (!validate()) return;
+    setItems(buildNextItems());
+    resetDraft();
+  };
+
+  useEffect(() => {
+    if (!commitPendingRef) return undefined;
+    commitPendingRef.current = () => {
+      const hasDraftContent = Boolean(
+        formData.company.trim() ||
+          formData.role.trim() ||
+          formData.joiningDate.trim() ||
+          formData.lastWorkingDate.trim() ||
+          formData.currentlyWorking
+      );
+      if (!hasDraftContent) {
+        return { ok: true, items };
+      }
+      if (!validate()) {
+        return { ok: false, items };
+      }
+      const nextItems = buildNextItems();
+      setItems(nextItems);
+      resetDraft();
+      return { ok: true, items: nextItems };
+    };
+    return () => {
+      commitPendingRef.current = null;
+    };
+  });
 
   const handleEdit = (index) => {
     const experience = items[index];
