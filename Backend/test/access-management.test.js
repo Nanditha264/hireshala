@@ -95,6 +95,7 @@ test("admin middleware maps sidebar section routers to their permission modules"
     ["/api/v1/managed-hiring", "recruiter-account-management"],
     // Path-scoped router.use keeps the scoped segment in req.baseUrl.
     ["/api/v1/admin/recruiter-management/managed-hr", "recruiter-account-management"],
+    ["/api/v1/college-enquiries", "premium-internship-program"],
     ["/api/v1/admin/internship-profiles", "content-management"],
     ["/api/v1/admin/launchpad-profiles", "content-management"],
     ["/api/v1/admin/premium-opportunities", "job-posted-list"],
@@ -284,6 +285,25 @@ test("managed-HR admin routes require authentication", async () => {
     "/api/v1/admin/recruiter-management/managed-hr/accounts"
   );
   assert.equal(res.status, 401);
+});
+
+test("college-enquiry admin routes require authentication", async () => {
+  const { default: collegeEnquiryRouter } = await import(
+    "../src/modules/college-enquiry/index.js"
+  );
+  const app = express();
+  app.use("/api/v1/college-enquiries", collegeEnquiryRouter);
+  app.use((err, _req, res, _next) =>
+    res.status(err.statusCode || 500).json({ message: err.message })
+  );
+
+  const listRes = await request(app).get("/api/v1/college-enquiries");
+  assert.equal(listRes.status, 401);
+
+  const patchRes = await request(app)
+    .patch("/api/v1/college-enquiries/507f1f77bcf86cd799439011")
+    .send({ status: "CONTACTED" });
+  assert.equal(patchRes.status, 401);
 });
 
 test("access-management router contains the add, list, view, update, status and delete flow", () => {

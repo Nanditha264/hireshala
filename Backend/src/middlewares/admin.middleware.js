@@ -41,6 +41,7 @@ const MODULE_ALIASES = {
   "premium-opportunities": "job-posted-list",
   "managed-hiring": "recruiter-account-management",
   "managed-hr": "recruiter-account-management",
+  "college-enquiries": "premium-internship-program",
   "internship-profiles": "content-management",
   "launchpad-profiles": "content-management",
 };
