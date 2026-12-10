@@ -224,20 +224,28 @@ export const resolveUniqueId = (s = {}) => {
   return "N/A";
 };
 
+const resolveExperienceFlag = (nestedValue, flatValue) => {
+  if (nestedValue === undefined || nestedValue === null) {
+    return flatValue || "No";
+  }
+
+  if (typeof nestedValue === "string") {
+    const normalized = nestedValue.trim().toLowerCase();
+    if (normalized === "yes" || normalized === "true") return "Yes";
+    if (normalized === "no" || normalized === "false") return "No";
+  }
+
+  return nestedValue ? "Yes" : "No";
+};
+
 export const resolveTotalExperience = (s = {}) =>
-  s.totalExp ||
   s.experience?.workingExperience ||
   s.experience?.totalExperience ||
   s.experience?.experienceLevel ||
+  s.totalExp ||
   s.workingExperience ||
   s.totalExperience ||
   "0-1 yrs";
-
-const resolveExperienceFlag = (explicitValue, nestedBoolean) => {
-  if (explicitValue) return explicitValue;
-  if (nestedBoolean !== undefined) return nestedBoolean ? "Yes" : "No";
-  return "No";
-};
 
 export const normalizeCandidateRecord = (s, idx, currentPage = 1, pageSize = 10) => ({
   id: s._id || s.candidateId || idx + 1,
@@ -261,12 +269,12 @@ export const normalizeCandidateRecord = (s, idx, currentPage = 1, pageSize = 10)
   degree: s.degree || s.course || "N/A",
   branch: s.branch || "N/A",
   internshipExp: resolveExperienceFlag(
-    s.internshipExp,
-    s.experience?.hasInternshipExperience
+    s.experience?.hasInternshipExperience,
+    s.internshipExp
   ),
   fullTimeExp: resolveExperienceFlag(
-    s.fullTimeExp,
-    s.experience?.hasFullTimeExperience
+    s.experience?.hasFullTimeExperience,
+    s.fullTimeExp
   ),
   totalExp: resolveTotalExperience(s),
   preferredProfile: s.preferredProfile || s.lookingFor || "N/A",
