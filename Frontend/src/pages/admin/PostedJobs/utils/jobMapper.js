@@ -73,6 +73,7 @@ export const mapBackendJob = (job) => {
     postedDate: toDateOnly(job.createdAt),
     deadline: toDateOnly(job.applicationEndDate),
     application: job.applicationCount ?? job.application ?? 0,
+    ...(job.activity ? { activity: job.activity } : {}),
     status: toUiJobStatus(job.status),
     postType: job.isPaid || String(job.plan).toUpperCase() === "PREMIUM" ? "Paid" : "Free",
     isManaged,
