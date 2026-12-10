@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 
 import Internship from "../src/modules/internship/models/internship.model.js";
 import Application from "../src/modules/application/models/application.model.js";
+import ApplicationCounter from "../src/modules/application/models/applicationCounter.model.js";
 import Candidate from "../src/modules/candidate/models/candidate.model.js";
 import Recruiter from "../src/modules/recruiter/models/recruiter.model.js";
 import Job from "../src/modules/job/models/job.model.js";
@@ -11,6 +12,7 @@ import Notification from "../src/modules/notification/models/notification.model.
 import applicationService from "../src/modules/application/services/application.service.js";
 
 const oid = () => new mongoose.Types.ObjectId();
+const applicationCodeCounters = new Map();
 const chain = (result) => {
   const q = {};
   for (const m of ["sort", "skip", "limit", "select", "populate"]) q[m] = () => q;
@@ -34,10 +36,28 @@ const setup = ({ internship, job = null, existing = null, createFails = false })
     [Job, "findById", () => chain(null)],
     [Job, "findOne", () => chain(job)],
     [Application, "findOne", () => chain(existing)],
+    [Application, "find", () => chain([])],
     [Application, "create", async (d) => {
       if (createFails) throw Object.assign(new Error("dup"), { code: 11000 });
       log.created.push(d);
       return { _id: oid(), ...d };
+    }],
+    [ApplicationCounter, "findOne", (filter) =>
+      chain(
+        applicationCodeCounters.has(filter.key)
+          ? { sequence: applicationCodeCounters.get(filter.key) }
+          : null,
+      )],
+    [ApplicationCounter, "updateOne", async (filter, update) => {
+      const current = applicationCodeCounters.get(filter.key) || 0;
+      const next = update.$set?.sequence ?? Math.max(current, update.$max?.sequence || 0);
+      applicationCodeCounters.set(filter.key, next);
+      return { acknowledged: true };
+    }],
+    [ApplicationCounter, "findOneAndUpdate", async (filter) => {
+      const sequence = (applicationCodeCounters.get(filter.key) || 0) + 1;
+      applicationCodeCounters.set(filter.key, sequence);
+      return { sequence };
     }],
     [Notification, "create", async (d) => d],
     [Internship, "updateOne", async (f, u) => (log.inc.push([f, u]), { modifiedCount: 1 })],
