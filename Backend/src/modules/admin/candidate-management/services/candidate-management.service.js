@@ -632,6 +632,40 @@ const getStudentFullProfile = async (candidateId) => {
     }
   }
 
+  const rawWorking =
+    typeof plain.experience?.workingExperience === "string"
+      ? plain.experience.workingExperience.trim()
+      : "";
+  const rawTotal =
+    typeof plain.experience?.totalExperience === "string"
+      ? plain.experience.totalExperience.trim()
+      : "";
+  const legacyTotalExp =
+    typeof plain.totalExp === "string" ? plain.totalExp.trim() : "";
+  const syncedExp = rawWorking || rawTotal || legacyTotalExp;
+
+  plain.experience = {
+    hasInternshipExperience: Boolean(plain.experience?.hasInternshipExperience),
+    internshipExperiences: Array.isArray(plain.experience?.internshipExperiences)
+      ? plain.experience.internshipExperiences
+      : [],
+    hasFullTimeExperience: Boolean(plain.experience?.hasFullTimeExperience),
+    fullTimeExperiences: Array.isArray(plain.experience?.fullTimeExperiences)
+      ? plain.experience.fullTimeExperiences
+      : [],
+    ...plain.experience,
+    workingExperience: rawWorking || syncedExp || "",
+    totalExperience: rawTotal || syncedExp || "",
+  };
+
+  plain.totalExp =
+    syncedExp ||
+    (plain.experience.hasFullTimeExperience ||
+    plain.experience.hasInternshipExperience ||
+    plain.experience.hasExperience
+      ? "1+ yrs"
+      : "0-1 yrs");
+
   return plain;
 };
 
@@ -1121,16 +1155,61 @@ const applyAcademicUpdates = (candidate, updateData) => {
 };
 
 const applyExperienceUpdates = (candidate, updateData) => {
-  if (updateData.internshipExp === undefined && updateData.fullTimeExp === undefined) return;
+  const rawExpInput =
+    updateData.workingExperience !== undefined
+      ? updateData.workingExperience
+      : updateData.totalExperience !== undefined
+        ? updateData.totalExperience
+        : updateData.totalExp !== undefined
+          ? updateData.totalExp
+          : updateData.experience?.workingExperience !== undefined
+            ? updateData.experience.workingExperience
+            : updateData.experience?.totalExperience;
+
+  const hasFlagUpdate =
+    updateData.internshipExp !== undefined ||
+    updateData.fullTimeExp !== undefined ||
+    updateData.experience?.hasInternshipExperience !== undefined ||
+    updateData.experience?.hasFullTimeExperience !== undefined;
+
+  if (!hasFlagUpdate && rawExpInput === undefined) return;
 
   candidate.experience = candidate.experience || {};
-  const internFlag = toBooleanFlag(updateData.internshipExp);
+
+  const internFlag = toBooleanFlag(
+    updateData.internshipExp !== undefined
+      ? updateData.internshipExp
+      : updateData.experience?.hasInternshipExperience
+  );
   if (internFlag !== undefined) {
     candidate.experience.hasInternshipExperience = internFlag;
   }
-  const fullTimeFlag = toBooleanFlag(updateData.fullTimeExp);
+
+  const fullTimeFlag = toBooleanFlag(
+    updateData.fullTimeExp !== undefined
+      ? updateData.fullTimeExp
+      : updateData.experience?.hasFullTimeExperience
+  );
   if (fullTimeFlag !== undefined) {
     candidate.experience.hasFullTimeExperience = fullTimeFlag;
+  }
+
+  if (rawExpInput !== undefined) {
+    const normalizedExp = rawExpInput === null ? "" : String(rawExpInput).trim();
+    candidate.experience.workingExperience = normalizedExp;
+    candidate.experience.totalExperience = normalizedExp;
+
+    if (typeof candidate.set === "function") {
+      candidate.set("totalExp", undefined, { strict: false });
+      candidate.set("totalExperience", undefined, { strict: false });
+    } else {
+      delete candidate.totalExp;
+      delete candidate.totalExperience;
+    }
+  }
+
+  if (typeof candidate.markModified === "function") {
+    candidate.markModified("experience");
   }
 };
 

@@ -385,25 +385,41 @@ const buildExperienceConditions = ({ internshipExp, fullTimeExp, totalExp, openT
   }
 
   if (totalExp !== undefined && totalExp !== "" && totalExp !== null) {
-    const expStr = String(totalExp).toLowerCase();
-    const hasExp = totalExp === true || totalExp === "true" || expStr.includes("1+") || expStr.includes("1-2") || expStr.includes("2-3") || expStr.includes("3+") || expStr === "yes";
-    conditions.push(
-      hasExp
-        ? {
-            $or: [
-              { "experience.hasFullTimeExperience": true },
-              { "experience.hasInternshipExperience": true },
-              { "experience.hasExperience": true },
-            ],
-          }
-        : {
-            $and: [
-              { "experience.hasFullTimeExperience": { $ne: true } },
-              { "experience.hasInternshipExperience": { $ne: true } },
-              { "experience.hasExperience": { $ne: true } },
-            ],
-          }
-    );
+    const rawExp = String(totalExp).trim();
+    const expStr = rawExp.toLowerCase();
+    if (totalExp === true || expStr === "true" || expStr === "yes") {
+      conditions.push({
+        $or: [
+          {
+            computedTotalExp: {
+              $not: { $regex: /^(0-1\s*yrs?|0\s*yrs?|fresher|none|no)?$/i },
+            },
+          },
+          { "experience.hasFullTimeExperience": true },
+          { "experience.hasInternshipExperience": true },
+          { "experience.hasExperience": true },
+        ],
+      });
+    } else if (totalExp === false || expStr === "false" || expStr === "no") {
+      conditions.push({
+        computedTotalExp: {
+          $regex: /^(0-1\s*yrs?|0\s*yrs?|fresher|none|no)?$/i,
+        },
+      });
+    } else if (expStr === "1+ yrs" || expStr === "1+ yr" || expStr === "1+") {
+      conditions.push({
+        computedTotalExp: {
+          $regex: /^(1\+\s*yrs?|1-2|2-3|3\+)/i,
+        },
+      });
+    } else {
+      conditions.push({
+        computedTotalExp: {
+          $regex: `^${escapeSearchTerm(rawExp)}$`,
+          $options: "i",
+        },
+      });
+    }
   }
 
   if (openToWork !== undefined && openToWork !== "" && openToWork !== null) {
@@ -514,19 +530,7 @@ const STUDENT_PROJECTION = {
       "No",
     ],
   },
-  totalExp: {
-    $cond: [
-      {
-        $or: [
-          { $eq: ["$experience.hasFullTimeExperience", true] },
-          { $eq: ["$experience.hasInternshipExperience", true] },
-          { $eq: ["$experience.hasExperience", true] },
-        ],
-      },
-      "1+ yrs",
-      "0-1 yrs",
-    ],
-  },
+  totalExp: "$computedTotalExp",
   lookingFor: "$preferences.preferredJobTypes",
   preferredProfile: "$preferences.preferredJobTypes",
   preferredRoles: "$preferences.preferredRoles",
@@ -608,6 +612,58 @@ const buildStudentPipeline = (filters = {}) => {
           },
         },
         userEmail: { $ifNull: ["$user.email", ""] },
+        computedTotalExp: {
+          $let: {
+            vars: {
+              workingExp: {
+                $trim: {
+                  input: { $toString: { $ifNull: ["$experience.workingExperience", ""] } },
+                },
+              },
+              totalExpField: {
+                $trim: {
+                  input: { $toString: { $ifNull: ["$experience.totalExperience", ""] } },
+                },
+              },
+              legacyExp: {
+                $trim: {
+                  input: { $toString: { $ifNull: ["$totalExp", ""] } },
+                },
+              },
+            },
+            in: {
+              $cond: [
+                { $ne: ["$$workingExp", ""] },
+                "$$workingExp",
+                {
+                  $cond: [
+                    { $ne: ["$$totalExpField", ""] },
+                    "$$totalExpField",
+                    {
+                      $cond: [
+                        { $ne: ["$$legacyExp", ""] },
+                        "$$legacyExp",
+                        {
+                          $cond: [
+                            {
+                              $or: [
+                                { $eq: ["$experience.hasFullTimeExperience", true] },
+                                { $eq: ["$experience.hasInternshipExperience", true] },
+                                { $eq: ["$experience.hasExperience", true] },
+                              ],
+                            },
+                            "1+ yrs",
+                            "0-1 yrs",
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        },
         computedUniqueId: {
           $cond: [
             { $ne: [{ $ifNull: ["$user.studentId", ""] }, ""] },

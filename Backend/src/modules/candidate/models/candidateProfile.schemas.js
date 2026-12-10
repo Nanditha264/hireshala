@@ -245,6 +245,18 @@ const experienceItemSchema = new Schema(
 
 const experienceSchema = new Schema(
   {
+    workingExperience: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    totalExperience: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
     hasInternshipExperience: {
       type: Boolean,
       default: false,

@@ -1848,4 +1848,129 @@ test("candidateManagementService.getStudents supports large page sizes and fewer
   }
 });
 
+test("candidateManagementRepository maps totalExp from computedTotalExp and builds exact totalExp filter conditions", async () => {
+  const originalAggregate = Candidate.aggregate;
+  try {
+    let capturedPipeline = null;
+    Candidate.aggregate = async (pipeline) => {
+      capturedPipeline = pipeline;
+      return [{ students: [], total: [{ count: 0 }] }];
+    };
+
+    await candidateManagementRepository.getStudents({
+      totalExp: "2-3 yrs",
+      page: 1,
+      limit: 10,
+    });
+
+    const addFieldsStage = capturedPipeline.find((stage) => stage.$addFields);
+    assert.ok(addFieldsStage.$addFields.computedTotalExp);
+    const projectStage = capturedPipeline.find((stage) => stage.$project);
+    assert.strictEqual(projectStage.$project.totalExp, "$computedTotalExp");
+
+    const matchStage = capturedPipeline.find(
+      (stage) => stage.$match && Array.isArray(stage.$match.$and)
+    );
+    const expCondition = matchStage.$match.$and.find((cond) => cond.computedTotalExp);
+    assert.ok(expCondition);
+    assert.strictEqual(expCondition.computedTotalExp.$regex, "^2-3 yrs$");
+    assert.strictEqual(expCondition.computedTotalExp.$options, "i");
+
+    // Verify 1+ yrs filter matches both 1+ yrs and range buckets like 1-2 / 2-3 / 3+
+    await candidateManagementRepository.getStudents({
+      totalExp: "1+ yrs",
+      page: 1,
+      limit: 10,
+    });
+    const onePlusMatch = capturedPipeline.find(
+      (stage) => stage.$match && Array.isArray(stage.$match.$and)
+    );
+    const onePlusCond = onePlusMatch.$match.$and.find((cond) => cond.computedTotalExp);
+    assert.ok(onePlusCond.computedTotalExp.$regex.test("1+ yrs"));
+    assert.ok(onePlusCond.computedTotalExp.$regex.test("2-3 yrs"));
+    assert.strictEqual(onePlusCond.computedTotalExp.$regex.test("0-1 yrs"), false);
+
+    // Verify export uses the same computedTotalExp projection
+    Candidate.aggregate = async (pipeline) => {
+      capturedPipeline = pipeline;
+      return [];
+    };
+    await candidateManagementRepository.getStudentsForExport({ totalExp: "0-1 yrs" });
+    const exportProject = capturedPipeline.find((stage) => stage.$project);
+    assert.strictEqual(exportProject.$project.totalExp, "$computedTotalExp");
+  } finally {
+    Candidate.aggregate = originalAggregate;
+  }
+});
+
+test("candidateManagementService syncs admin totalExp edits into experience.workingExperience/totalExperience and returns consistent detail profile", async () => {
+  const originalFindById = Candidate.findById;
+  const originalUserFindById = User.findById;
+
+  const unsetCalls = [];
+  const mockCandidateDoc = {
+    _id: "507f1f77bcf86cd799439030",
+    userId: "507f1f77bcf86cd799439031",
+    firstName: "Meera",
+    lastName: "Nair",
+    personal: {},
+    academics: {},
+    experience: {
+      hasInternshipExperience: false,
+      internshipExperiences: [],
+      hasFullTimeExperience: true,
+      fullTimeExperiences: [],
+      workingExperience: "1-2 yrs",
+      totalExperience: "1-2 yrs",
+    },
+    preferences: {},
+    resume: null,
+    set(key, val, opts) {
+      unsetCalls.push({ key, val, opts });
+    },
+    markModified() {},
+    async save() {},
+    toObject() {
+      return {
+        _id: this._id,
+        userId: { _id: this.userId, email: "meera@example.com" },
+        firstName: this.firstName,
+        lastName: this.lastName,
+        personal: this.personal,
+        academics: this.academics,
+        experience: this.experience,
+        preferences: this.preferences,
+        resume: this.resume,
+      };
+    },
+  };
+
+  try {
+    Candidate.findById = () => ({
+      populate: async () => mockCandidateDoc,
+      then: (resolve) => Promise.resolve(mockCandidateDoc).then(resolve),
+    });
+    User.findById = async () => ({ _id: mockCandidateDoc.userId, email: "meera@example.com" });
+
+    const detailBefore = await candidateManagementService.getStudentFullProfile(mockCandidateDoc._id);
+    assert.strictEqual(detailBefore.experience.workingExperience, "1-2 yrs");
+    assert.strictEqual(detailBefore.experience.totalExperience, "1-2 yrs");
+    assert.strictEqual(detailBefore.totalExp, "1-2 yrs");
+
+    const updated = await candidateManagementService.updateStudentProfile(mockCandidateDoc._id, {
+      totalExp: "3+ yrs",
+    });
+    assert.strictEqual(updated.experience.workingExperience, "3+ yrs");
+    assert.strictEqual(updated.experience.totalExperience, "3+ yrs");
+    assert.strictEqual(updated.totalExp, "3+ yrs");
+    assert.deepStrictEqual(unsetCalls, [
+      { key: "totalExp", val: undefined, opts: { strict: false } },
+      { key: "totalExperience", val: undefined, opts: { strict: false } },
+    ]);
+  } finally {
+    Candidate.findById = originalFindById;
+    User.findById = originalUserFindById;
+  }
+});
+
 
