@@ -1,9 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+﻿import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, waitFor, act } from "@testing-library/react";
 import RecuriterDashboard from "../RecuriterDashboard";
 import { getRecruiterPostedJobs } from "../../../../../services/recuriter/recruiter-job";
 import { getRecruiterPostedInternships } from "../../../../../services/recuriter/recruiter-internship";
 import { getRecruiterApplicationStats } from "../../../../../services/recuriter/recruiter-candidate&interview";
+import toast from "react-hot-toast";
 
 const navigate = vi.fn();
 vi.mock("react-router-dom", () => ({
@@ -32,7 +33,13 @@ vi.mock("../../../../../services/recuriter/recruiter-candidate&interview", () =>
 }));
 
 let recent;
-vi.mock("../DashboardHeader", () => ({ default: () => null }));
+let header;
+vi.mock("../DashboardHeader", () => ({
+  default: (props) => {
+    header = props;
+    return null;
+  },
+}));
 vi.mock("../DashboardStats", () => ({ default: () => null }));
 vi.mock("../RecentOpportunities", () => ({
   default: (props) => {
@@ -43,6 +50,13 @@ vi.mock("../RecentOpportunities", () => ({
 vi.mock("../ConfirmationModal", () => ({ default: () => null }));
 
 const ok = (data) => ({ success: true, data });
+const deferred = () => {
+  let resolve;
+  const promise = new Promise((res) => {
+    resolve = res;
+  });
+  return { promise, resolve };
+};
 
 describe("Premium recruiter (manage-hiring) dashboard", () => {
   beforeEach(() => {
@@ -96,5 +110,59 @@ describe("Premium recruiter (manage-hiring) dashboard", () => {
 
     expect(recent.opportunities[0].applicationsCount).toBe(1);
     expect(recent.opportunities[0].isInternship).toBe(true);
+  });
+
+  it("refreshes dashboard data and reflects updated application counts", async () => {
+    getRecruiterPostedJobs
+      .mockResolvedValueOnce(ok({ data: { jobs: [{ _id: "j1", title: "Java Developer", status: "PUBLISHED", applicationCount: 0, createdAt: "2026-05-01T00:00:00.000Z" }] } }))
+      .mockResolvedValueOnce(ok({ data: { jobs: [{ _id: "j1", title: "Java Developer", status: "PUBLISHED", applicationCount: 2, createdAt: "2026-05-01T00:00:00.000Z" }] } }));
+    getRecruiterPostedInternships.mockResolvedValue(ok({ data: { internships: [] } }));
+
+    await act(async () => {
+      render(<RecuriterDashboard />);
+    });
+    await waitFor(() => expect(recent.opportunities?.[0]?.applicationsCount).toBe(0));
+
+    const pendingJobs = deferred();
+    getRecruiterPostedJobs.mockReturnValueOnce(pendingJobs.promise);
+
+    let refreshPromise;
+    await act(async () => {
+      refreshPromise = header.onRefresh();
+    });
+
+    expect(getRecruiterPostedJobs).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      pendingJobs.resolve(ok({ data: { jobs: [{ _id: "j1", title: "Java Developer", status: "PUBLISHED", applicationCount: 2, createdAt: "2026-05-01T00:00:00.000Z" }] } }));
+      await refreshPromise;
+    });
+
+    await waitFor(() => expect(recent.opportunities?.[0]?.applicationsCount).toBe(2));
+    expect(getRecruiterPostedInternships).toHaveBeenCalledTimes(2);
+    expect(getRecruiterApplicationStats).toHaveBeenCalledTimes(2);
+    expect(header.isRefreshing).toBe(false);
+    expect(toast.success).toHaveBeenCalledWith("Dashboard data updated");
+  });
+
+  it("resets refresh loading state and reports failure", async () => {
+    getRecruiterPostedJobs.mockResolvedValue(ok({ data: { jobs: [] } }));
+    getRecruiterPostedInternships.mockResolvedValue(ok({ data: { internships: [] } }));
+
+    await act(async () => {
+      render(<RecuriterDashboard />);
+    });
+    await waitFor(() => expect(recent.loading).toBe(false));
+
+    getRecruiterPostedJobs.mockImplementationOnce(() => {
+      throw new Error("network");
+    });
+
+    await act(async () => {
+      await header.onRefresh();
+    });
+
+    await waitFor(() => expect(header.isRefreshing).toBe(false));
+    expect(toast.error).toHaveBeenCalledWith("Failed to refresh data");
   });
 });
