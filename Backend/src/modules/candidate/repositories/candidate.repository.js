@@ -53,6 +53,21 @@ const updateSection = async (userId, section, data) => {
 
   Object.assign(candidate[section], sanitizedData);
 
+  if (section === "experience") {
+    if (typeof candidate.set === "function") {
+      candidate.set("totalExp", undefined, { strict: false });
+      candidate.set("workingExperience", undefined, { strict: false });
+      candidate.set("totalExperience", undefined, { strict: false });
+    } else {
+      delete candidate.totalExp;
+      delete candidate.workingExperience;
+      delete candidate.totalExperience;
+    }
+    if (typeof candidate.markModified === "function") {
+      candidate.markModified("experience");
+    }
+  }
+
   await candidate.save();
 
   return candidate;

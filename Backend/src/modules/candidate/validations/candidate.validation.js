@@ -150,14 +150,30 @@ const experienceItemSchema = z
   })
   .passthrough();
 
-export const experienceUpdateSchema = z
-  .object({
-    hasInternshipExperience: z.boolean().optional(),
-    internshipExperiences: z.array(experienceItemSchema).optional(),
-    hasFullTimeExperience: z.boolean().optional(),
-    fullTimeExperiences: z.array(experienceItemSchema).optional(),
-  })
-  .passthrough();
+export const experienceUpdateSchema = z.preprocess(
+  (raw) => {
+    if (!raw || typeof raw !== "object") return raw;
+    const data = { ...raw };
+    if (data.hasInternshipExperience === false) {
+      data.internshipExperiences = [];
+    }
+    if (data.hasFullTimeExperience === false) {
+      data.fullTimeExperiences = [];
+    }
+    return data;
+  },
+  z
+    .object({
+      workingExperience: z.union([z.string().trim().max(100), z.null()]).optional(),
+      totalExperience: z.union([z.string().trim().max(100), z.null()]).optional(),
+      totalExp: z.union([z.string().trim().max(100), z.null()]).optional(),
+      hasInternshipExperience: z.boolean().optional(),
+      internshipExperiences: z.array(experienceItemSchema).optional(),
+      hasFullTimeExperience: z.boolean().optional(),
+      fullTimeExperiences: z.array(experienceItemSchema).optional(),
+    })
+    .passthrough()
+);
 
 
 // PREFERENCES
