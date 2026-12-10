@@ -23,12 +23,10 @@ import {
   getStoredClosedIds,
   getStoredDeletedIds,
   addStoredClosedId,
-  removeStoredClosedId,
   addStoredDeletedId,
   parseLocationString,
   parseFieldString,
   getItemTimestamp,
-  DEFAULT_OPPORTUNITIES,
 } from "./dashboardHelpers";
 
 const RecuriterDashboard = () => {
@@ -118,6 +116,7 @@ const RecuriterDashboard = () => {
           workMode: parseFieldString(item.workMode || item.mode, "Hybrid"),
           applicationsCount:
             item.applicationsCount ??
+            item.applicationCount ??
             item.applicantsCount ??
             item.totalApplicants ??
             0,
@@ -146,6 +145,7 @@ const RecuriterDashboard = () => {
           workMode: parseFieldString(item.workMode || item.mode, "Remote"),
           applicationsCount:
             item.applicationsCount ??
+            item.applicationCount ??
             item.applicantsCount ??
             item.totalApplicants ??
             0,
@@ -206,20 +206,18 @@ const RecuriterDashboard = () => {
   }, []);
 
   useEffect(() => {
-    fetchDashboardData(false);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial async load
+    void fetchDashboardData(false);
   }, [fetchDashboardData]);
 
-// Handlers - navigates within active portal (premium-hr-recruiter)
+  // Handlers - navigates within active portal (premium-hr-recruiter)
   const handleApplicationsClick = useCallback(
     (item) => {
-      if (item.title) {
-        navigate(
-`${basePath}/applications?job=${encodeURIComponent(
-            item.title
-          )}`
-        );
+      const jobId = item?.id || item?._id;
+      if (jobId) {
+        navigate(`${basePath}/applications?jobId=${jobId}`);
       } else {
-navigate(`${basePath}/applications`);
+        navigate(`${basePath}/applications`);
       }
     },
     [navigate, basePath]
